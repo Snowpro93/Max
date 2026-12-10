@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konto anlegen</title>
+<style>
+body{margin:0;background:#16191d;font:16px/1.45 system-ui,sans-serif;color:#16191d;display:flex;justify-content:center;padding:24px 16px}
+.c{background:#fff;border-radius:16px;padding:20px;width:min(460px,100%)}
+h1{font-size:24px;margin:0 0 8px}label{display:block;font-size:14px;color:#5b6470;margin:12px 0 4px}
+input{width:100%;box-sizing:border-box;height:44px;border:1px solid #d9dde2;border-radius:10px;padding:0 10px;font-size:16px}
+button{width:100%;height:48px;border:0;border-radius:12px;background:#cc0a1e;color:#fff;font-weight:600;font-size:16px;margin-top:14px}
+#out{margin-top:14px;padding:10px;background:#eef0f3;border-radius:10px;font:13px/1.4 ui-monospace,monospace;word-break:break-all;display:none}
+#msg{color:#cc0a1e;margin-top:8px}p{color:#5b6470;font-size:14px}
+</style></head><body><div class="c">
+<h1>Konto anlegen</h1>
+<p>Erzeugt eine Zeile für die Datei konten.js. Das Passwort selbst steht nicht darin, nur ein Prüfwert.</p>
+<form id="f"><label for="u">E-Mail</label><input id="u" type="email" required>
+<label for="p1">Passwort (mind. 10 Zeichen)</label><input id="p1" type="password" autocomplete="new-password" required>
+<label for="p2">Passwort wiederholen</label><input id="p2" type="password" autocomplete="new-password" required>
+<button type="submit">Zeile erzeugen</button></form>
+<div id="msg"></div><div id="out"></div><button id="cp" type="button" style="display:none;background:#16191d">Kopieren</button>
+</div>
+<script>
+{const $=s=>document.querySelector(s),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+$('#f').onsubmit=async e=>{e.preventDefault();$('#msg').textContent='';const u=$('#u').value.trim(),a=$('#p1').value,b=$('#p2').value;
+ if(a!==b)return $('#msg').textContent='Die Passwörter sind nicht gleich.';if(a.length<10)return $('#msg').textContent='Bitte mindestens 10 Zeichen.';
+ const salt=hex(crypto.getRandomValues(new Uint8Array(16)));const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(a),'PBKDF2',false,['deriveBits']);
+ const h=hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:150000},k,256));
+ const line=JSON.stringify({u,s:salt,h})+',';$('#out').textContent=line;$('#out').style.display='block';$('#cp').style.display='block';$('#cp').onclick=()=>navigator.clipboard.writeText(line).then(()=>$('#cp').textContent='Kopiert',()=>{})}}
+</script></body></html>
