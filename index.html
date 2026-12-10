@@ -247,7 +247,7 @@ textarea{height:80px;padding:8px 10px}
   <div id="a_form">
    
    <form id="a_f" autocomplete="on">
-    <label for="a_mail">E-Mail</label><input id="a_mail" type="email" autocomplete="username" inputmode="email" required>
+    <label for="a_mail">Nutzername</label><input id="a_mail" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
     <label for="a_pw">Passwort</label><input id="a_pw" type="password" autocomplete="current-password" minlength="8" required>
     <button class="btn red" id="a_go" type="submit">Anmelden</button>
    </form>
@@ -640,7 +640,7 @@ async function pbk(pw,salt){const k=await crypto.subtle.importKey('raw',new Text
  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:150000},k,256))}
 $('#a_f').onsubmit=async e=>{e.preventDefault();amsg('Bitte warten …');$('#a_go').disabled=true;
  try{const u=$('#a_mail').value.trim().toLowerCase(),k=KONTEN.find(x=>x.u.toLowerCase()===u);const h=await pbk($('#a_pw').value,k?k.s:'x');
-  if(!k||h!==k.h){amsg('E-Mail oder Passwort falsch.',true)}else{try{localStorage.setItem(LK,JSON.stringify({u:k.u,h:k.h.slice(0,16)}))}catch(x){}amsg('');startApp()}}
+  if(!k||h!==k.h){amsg('Nutzername oder Passwort falsch.',true)}else{try{localStorage.setItem(LK,JSON.stringify({u:k.u,h:k.h.slice(0,16)}))}catch(x){}amsg('');startApp()}}
  catch(x){amsg('Anmeldung nicht möglich: '+x.message,true)}$('#a_go').disabled=false};
 function logout(){try{localStorage.removeItem(LK)}catch(x){}location.reload()}
 $('#logout').onclick=logout;
