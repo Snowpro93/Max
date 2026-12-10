@@ -237,7 +237,7 @@ textarea{height:80px;padding:8px 10px}
 <section class="sheet" id="sh-tpl">
  <h2>Vorlage einfügen</h2>
  <button class="btn red" id="tplHalb" type="button">Halbseitige Sperre</button>
- <p class="note">Enthält: Absperrschrankengitter (3 Seiten, zur Bordsteinkante offen und schraffiert), Absperrschranke vorne und hinten im Abstand von 2,5 m mit je 4 Warnleuchten, VZ 123 für beide Fahrtrichtungen, auf Wunsch Fußgänger links/rechts (Zusatzzeichen 1000-12/1000-22) mittig hinter den Schranken. Danach ist alles einzeln verschiebbar, Maße über „Vorlage ändern“.</p>
+ <p class="note">Enthält: Absperrschrankengitter (3 Seiten, zur Bordsteinkante offen und schraffiert), Absperrschranke über den Gehweg vorne und hinten (2,5 m Abstand, je 4 Warnleuchten), Leitbaken mit Warnleuchte an den Fahrbahnecken, VZ 123 für beide Richtungen mit Maß 30m-50m, Fußgänger links/rechts (1000-12/1000-22) zwischen Schranke und Gitter. Die Sperre wird an der Hauswand angelegt. Danach ist alles einzeln verschiebbar, Maße über „Vorlage ändern“.</p>
 </section>
 
 <section class="sheet" id="sh-pick">
@@ -256,10 +256,10 @@ textarea{height:80px;padding:8px 10px}
 <div id="tdlg" class="mdl"><div>
  <h3 style="margin-top:0">Halbseitige Sperre</h3>
  <div class="row"><div><label for="t_L">Länge (m)</label><input id="t_L" inputmode="decimal"></div><div><label for="t_w">Breite (m)</label><input id="t_w" inputmode="decimal"></div></div>
- <label>Sperrfläche liegt, in Tipprichtung gesehen,</label><div class="seg" data-k="side"><button data-v="l" type="button">links</button><button data-v="r" type="button">rechts</button></div>
+ <label>Fahrbahn liegt, in Tipprichtung gesehen,</label><div class="seg" data-k="side"><button data-v="l" type="button">links</button><button data-v="r" type="button">rechts</button></div>
  <label>Fußgänger überleiten (Richtung vorne, hinten gegengleich)</label><div class="seg" data-k="fg"><button data-v="l" type="button">nach links</button><button data-v="r" type="button">nach rechts</button><button data-v="none" type="button">keine</button></div>
- <div class="row"><div><label for="t_sd">Abstand Absperrschranke (m)</label><input id="t_sd" inputmode="decimal"></div></div>
- <div class="row"><div><label for="t_d">Abstand VZ 123 zur Schranke (m, 30 bis 50)</label><input id="t_d" inputmode="decimal"></div><div><label for="t_fb">Fahrbahnbreite (m)</label><input id="t_fb" inputmode="decimal"></div></div>
+ <div class="row"><div><label for="t_gw">Gehwegbreite (m)</label><input id="t_gw" inputmode="decimal"></div><div><label for="t_sd">Abstand Absperrschranke (m)</label><input id="t_sd" inputmode="decimal"></div></div>
+ <div class="row"><div><label for="t_d">Abstand VZ 123 zur Absperrung (m, 30 bis 50)</label><input id="t_d" inputmode="decimal"></div><div><label for="t_fb">Fahrbahnbreite (m)</label><input id="t_fb" inputmode="decimal"></div></div>
  <div class="b"><button class="btn lt" id="t_no" type="button">Abbrechen</button><button class="btn" id="t_ok" type="button">Übernehmen</button></div>
  <button class="btn lt" id="t_del" type="button" style="color:#cc0a1e">Ganze Vorlage löschen</button>
 </div></div>
@@ -418,7 +418,8 @@ function render(){G.clearLayers();
    L.polyline(l.pts,{color:'transparent',weight:24,bubblingMouseEvents:false}).on('click',()=>select('line',l)).addTo(G)}
   else{const[a,b]=l.pts,an=ang(a,b),col=on?'#f7b500':'#000';L.polyline(l.pts,{color:col,weight:1.6,interactive:false}).addTo(G);
    L.polyline(l.pts,{color:'transparent',weight:24,bubblingMouseEvents:false}).on('click',()=>select('line',l)).addTo(G);
-   tick(a,an-45,col).addTo(G);tick(b,an-45,col).addTo(G);
+   if(l.arrow){const ar=(p,deg)=>L.marker(p,{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[0,0],html:`<svg width="14" height="12" style="position:absolute;left:-14px;top:-6px;transform-origin:14px 6px;transform:rotate(${deg}deg);overflow:visible"><path d="M14 6L0 0L0 12Z" fill="${col}"/></svg>`})}).addTo(G);ar(b,an);ar(a,an+180)}
+   else{tick(a,an-45,col).addTo(G);tick(b,an-45,col).addTo(G)}
    const rot=an>90||an<-90?an+180:an,t=l.label||fm(dist(a,b));
    L.marker(mid(a,b),{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[0,0],html:`<span class="lbl" style="transform:translate(-50%,-50%) rotate(${rot}deg) translateY(-9px)">${esc(t)}</span>`})}).addTo(G)}}
  for(const s of P.signs){const d=SIG[s.t]||{nr:'?'};const[w,h]=boxOf(s.t);const m=L.marker([s.lat,s.lng],{draggable:true,icon:L.divIcon({className:'',iconSize:[w,h],iconAnchor:[w/2,h/2],
@@ -454,7 +455,7 @@ $('#selTxt').onclick=async()=>{if(!sel)return;const o=sel.o;const cur=sel.k==='s
 
 /* Zeichenmodi */
 let mode=null,tmp=[],tmpL=L.layerGroup().addTo(map),pendSig=null;
-const HINT={tpl:'Anfang und Ende der Sperre entlang der Kante antippen, an der sie anliegt (Bordstein oder Hauswand).',area:'Ecken der Fläche antippen.',abs:'Eckpunkte der Absperrung antippen. Die offene Seite (z. B. Bordstein) mit „Schließen“ ohne Gitter abschließen.',mass:'Anfang und Ende der Maßlinie antippen.',sign:'Stelle für das Zeichen antippen.',text:'Stelle für den Text antippen.'};
+const HINT={tpl:'Anfang und Ende der Sperre entlang der Hauswand antippen. Die Sperre reicht von dort über den Gehweg in die Fahrbahn.',area:'Ecken der Fläche antippen.',abs:'Eckpunkte der Absperrung antippen. Die offene Seite (z. B. Bordstein) mit „Schließen“ ohne Gitter abschließen.',mass:'Anfang und Ende der Maßlinie antippen.',sign:'Stelle für das Zeichen antippen.',text:'Stelle für den Text antippen.'};
 function setMode(m){mode=m;tmp=[];tmpL.clearLayers();if(sel)unsel();
  $$('.tb[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
  if(!m){$('#hint').style.display='none';return}
@@ -491,22 +492,26 @@ const ENU={to(o,p){const k=Math.PI/180,R0=6378137;return[(p[1]-o[1])*k*R0*Math.c
 function buildTpl(t){P.lines=P.lines.filter(e=>e.g!==t.id);P.signs=P.signs.filter(e=>e.g!==t.id);
  const o=t.a,v=ENU.to(o,t.b),l0=Math.hypot(v[0],v[1])||1,u=[v[0]/l0,v[1]/l0],n=t.side==='r'?[u[1],-u[0]]:[-u[1],u[0]];
  const Q=(s,q)=>ENU.from(o,[u[0]*s+n[0]*q,u[1]*s+n[1]*q]),L_=t.L,w=t.w,g=t.id,sg=(tt,p,txt='')=>P.signs.push({id:uid(),g,t:tt,lat:p[0],lng:p[1],txt,rot:0});
- const sd=t.sd??2.5;
+ const sd=t.sd??2.5,gw=Math.min(t.gw??2,w),sw=gw>0?gw:w,rotU=ang(Q(0,0),Q(1,0))-90;
  P.lines.push({id:uid(),g,kind:'abs',pts:[Q(0,0),Q(0,w),Q(L_,w),Q(L_,0)],closed:true,closeG:false,label:''});
-  for(const s0 of [-sd,L_+sd]){P.lines.push({id:uid(),g,kind:'sch',pts:[Q(s0,0),Q(s0,w)],label:''});for(let i=0;i<4;i++)sg('wl',Q(s0,w*(i+.5)/4))}
- const d=t.d,q2=t.fb+1.2;sg('z123',Q(-sd-d,-1.2));sg('z123',Q(L_+sd+d,q2));
- P.lines.push({id:uid(),g,kind:'mass',pts:[Q(-sd-d,-2.4),Q(-sd,-2.4)],label:fm(d)});
- P.lines.push({id:uid(),g,kind:'mass',pts:[Q(L_+sd,q2+1.2),Q(L_+sd+d,q2+1.2)],label:fm(d)});
- if(t.fg!=='none'){const f=t.fg==='l'?'z1000-12':'z1000-22',b=t.fg==='l'?'z1000-22':'z1000-12';sg(f,Q(-sd/2,w/2));sg(b,Q(L_+sd/2,w/2))}}
+ /* Absperrschranken vor und hinter der Sperre über den Gehweg, je 4 Warnleuchten */
+ for(const s0 of [-sd,L_+sd]){P.lines.push({id:uid(),g,kind:'sch',pts:[Q(s0,0),Q(s0,sw)],label:''});for(let i=0;i<4;i++)sg('wl',Q(s0,sw*(i+.5)/4))}
+ /* Leitbaken an den fahrbahnseitigen Ecken mit Warnleuchte */
+ [[0,'z605-10'],[L_,'z605-20']].forEach(([s0,tt])=>{P.signs.push({id:uid(),g,t:tt,lat:Q(s0,w)[0],lng:Q(s0,w)[1],txt:'',rot:rotU});sg('wl',Q(s0,w+.25))});
+ /* VZ 123: vor der Sperre auf dem Gehweg, nach der Sperre gegenüber; Maß bis zur Absperrung */
+ const d=t.d,qf=gw+t.fb;sg('z123',Q(-d,gw/2));sg('z123',Q(L_+d,qf+1));
+ P.lines.push({id:uid(),g,kind:'mass',arrow:true,pts:[Q(-d,-1.5),Q(0,-1.5)],label:'30m-50m'});
+ P.lines.push({id:uid(),g,kind:'mass',arrow:true,pts:[Q(L_,qf-1),Q(L_+d,qf-1)],label:'30m-50m'});
+ if(t.fg!=='none'){const f=t.fg==='l'?'z1000-12':'z1000-22',b=t.fg==='l'?'z1000-22':'z1000-12';sg(f,Q(-sd/2,sw/2));sg(b,Q(L_+sd/2,sw/2))}}
 function tplForm(t,isNew){return new Promise(r=>{const f=$('#tdlg');f.style.display='flex';
- $('#t_L').value=String(t.L.toFixed(2)).replace('.',',');$('#t_w').value=String(t.w).replace('.',',');$('#t_d').value=String(t.d).replace('.',',');$('#t_sd').value=String(t.sd??2.5).replace('.',',');$('#t_fb').value=String(t.fb).replace('.',',');
+ $('#t_L').value=String(t.L.toFixed(2)).replace('.',',');$('#t_w').value=String(t.w).replace('.',',');$('#t_d').value=String(t.d).replace('.',',');$('#t_gw').value=String(t.gw??2).replace('.',',');$('#t_sd').value=String(t.sd??2.5).replace('.',',');$('#t_fb').value=String(t.fb).replace('.',',');
  const segs={side:t.side,fg:t.fg};$$('#tdlg .seg').forEach(sg=>{const k=sg.dataset.k;sg.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.v===segs[k]);b.onclick=()=>{segs[k]=b.dataset.v;sg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}})});
  $('#t_del').style.display=isNew?'none':'';
  const done=x=>{f.style.display='none';r(x)};
  $('#t_no').onclick=()=>done(null);$('#t_del').onclick=()=>done('del');
  $('#t_ok').onclick=()=>{const L_=num($('#t_L').value),w=num($('#t_w').value),dd=num($('#t_d').value);if(dd&&(dd<30||dd>50))toast('Hinweis: Abstand VZ 123 liegt außerhalb 30 bis 50 m',3500);if(L_<1||w<.5)return toast('Bitte Länge und Breite prüfen');
-  done(Object.assign(t,{L:L_,w,d:num($('#t_d').value)||50,sd:Math.max(.5,num($('#t_sd').value)||2.5),fb:num($('#t_fb').value)||6,side:segs.side,fg:segs.fg}))}})}
-async function newTpl(a,b){const t={id:uid(),type:'halb',a,b,L:dist(a,b),w:P.q.br||3,d:40,sd:2.5,fb:P.q.fb||6.5,side:'r',fg:'l'};
+  done(Object.assign(t,{L:L_,w,d:num($('#t_d').value)||50,sd:Math.max(.5,num($('#t_sd').value)||2.5),gw:Math.max(0,num($('#t_gw').value)),fb:num($('#t_fb').value)||6,side:segs.side,fg:segs.fg}))}})}
+async function newTpl(a,b){const gw0=(P.q.seite==='l'?P.q.gwL:P.q.gwR)||2;const t={id:uid(),type:'halb',a,b,L:dist(a,b),gw:gw0,w:Math.max(P.q.br||0,gw0+1.5),d:40,sd:2.5,fb:P.q.fb||6.5,side:'r',fg:'l'};
  const res=await tplForm(t,true);if(!res)return;snap();(P.tpls=P.tpls||[]).push(t);buildTpl(t);render();save();
  const pts=[...P.lines.filter(l=>l.g===t.id).flatMap(l=>l.pts),...P.signs.filter(x=>x.g===t.id).map(x=>[x.lat,x.lng])];if(pts.length)map.fitBounds(pts,{padding:[30,30]});toast('Halbseitige Sperre eingefügt. Zum Verschieben antippen und das gelbe Kreuz ziehen.',4000)}
 async function editTpl(id){const t=(P.tpls||[]).find(x=>x.id===id);if(!t)return;const c=JSON.parse(JSON.stringify(t));const res=await tplForm(c,false);if(!res)return;snap();
@@ -656,7 +661,8 @@ async function mapCanvas(){const z=map.getZoom(),size=map.getSize(),K=2,cv=docum
   else if(l.kind==='sch'){const[a,b]=l.pts.map(px),n=Math.max(2,Math.round(dist(l.pts[0],l.pts[1])*4)),P2=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];seg(a,b,'#000',12*K);
    for(let i=0;i<n;i++)seg(P2(i/n),P2((i+1)/n),i%2?'#fff':R,9*K)}
   else{const[a,b]=l.pts.map(px),an=Math.atan2(b[1]-a[1],b[0]-a[0]),t=8*K;seg(a,b,'#000',1.6*K);
-   [a,b].forEach(p=>{const d=an-Math.PI/4;seg([p[0]-Math.cos(d)*t,p[1]-Math.sin(d)*t],[p[0]+Math.cos(d)*t,p[1]+Math.sin(d)*t],'#000',2*K)});
+   if(l.arrow){[[b,an],[a,an+Math.PI]].forEach(([p,d])=>{g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(p[0]-Math.cos(d)*14*K-Math.sin(d)*6*K,p[1]-Math.sin(d)*14*K+Math.cos(d)*6*K);g.lineTo(p[0]-Math.cos(d)*14*K+Math.sin(d)*6*K,p[1]-Math.sin(d)*14*K-Math.cos(d)*6*K);g.closePath();g.fillStyle='#000';g.fill()})}
+   else [a,b].forEach(p=>{const d=an-Math.PI/4;seg([p[0]-Math.cos(d)*t,p[1]-Math.sin(d)*t],[p[0]+Math.cos(d)*t,p[1]+Math.sin(d)*t],'#000',2*K)});
    let r=an;if(r>Math.PI/2||r<-Math.PI/2)r+=Math.PI;g.save();g.translate((a[0]+b[0])/2,(a[1]+b[1])/2);g.rotate(r);text(l.label||fm(dist(l.pts[0],l.pts[1])),0,-10*K);g.restore()}}
  for(const t of P.texts){const[x,y]=px([t.lat,t.lng]);g.font=`600 ${13*K}px Arial,sans-serif`;const w=g.measureText(t.txt).width+12*K;g.fillStyle='#fff';g.fillRect(x-w/2,y-11*K,w,22*K);g.strokeStyle='#000';g.lineWidth=1.5*K;g.strokeRect(x-w/2,y-11*K,w,22*K);g.fillStyle='#000';g.textAlign='center';g.textBaseline='middle';g.fillText(t.txt,x,y)}
  for(const s of P.signs){const i=(await loadImg(srcOf(s.t,s.txt)))||(await loadImg(dataURI(drawnSVG(s.t,s.txt))));const[x,y]=px([s.lat,s.lng]),[bw,bh]=boxOf(s.t,34).map(v=>v*K);
