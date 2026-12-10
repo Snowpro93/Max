@@ -78,10 +78,12 @@ textarea{height:80px;padding:8px 10px}
 #pick button{border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px 4px;font-size:12px;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:96px}
 #pick img{max-width:56px;max-height:44px;width:auto;height:auto}
 .sgn{position:relative}
-.sgn .ic{width:36px;height:36px;filter:drop-shadow(0 1px 2px #0006)}
+.sgn .ic{position:relative;width:36px;height:36px;filter:drop-shadow(0 1px 2px #0006)}
 .sgn .ic img,.sgn .ic svg{width:100%;height:100%;display:block}
 .mat{width:100%;border-collapse:collapse;font-size:15px;color:var(--ink)}.mat td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}.mat td:first-child{text-align:right;width:3.5em;font-weight:700;white-space:nowrap;padding-right:10px}.mat tr.sum td{font-weight:700;border-top:2px solid var(--ink)}
 .sgn .nr{position:absolute;left:50%;top:38px;transform:translateX(-50%);font:700 11px/1 Barlow,sans-serif;background:#fffd;padding:1px 3px;border-radius:3px;white-space:nowrap}
+.lamp{position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:6px;background:#f7b500;border:2px solid #000;box-sizing:border-box}
+.mv.rt{background:#fff}
 .mv{width:46px;height:46px;border-radius:23px;background:#f7b500;border:3px solid #000;color:#000;font:700 26px/40px Arial,sans-serif;text-align:center;box-shadow:0 2px 8px #0006}
 .sgn.sel .ic{outline:3px solid var(--yel);border-radius:6px}
 .lbl{font:700 13px/1 Barlow,sans-serif;color:#000;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;transform:translate(-50%,-50%);display:inline-block;pointer-events:none}
@@ -149,7 +151,7 @@ textarea{height:80px;padding:8px 10px}
  <button class="tb" id="undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg>Zurück</button>
 </div>
 <div id="hint"><span id="hintT"></span><button class="go" id="hintClose">Schließen</button><button class="go" id="hintOk">Fertig</button><button class="no" id="hintNo">Abbrechen</button></div>
-<div id="sel"><b id="selT"></b><button id="selTxt">Text</button><button id="selTpl">Vorlage ändern</button><button id="selRot">Drehen</button><button id="selTog">Schließen</button><button id="selGit">Abschluss mit Gitter</button><button class="d" id="selDel">Löschen</button><button id="selX" aria-label="Schließen">✕</button></div>
+<div id="sel"><b id="selT"></b><button id="selTxt">Text</button><button id="selTpl">Vorlage ändern</button><button id="selRot">Drehen</button><button id="selFlip">Pfeil umdrehen</button><button id="selUng">Gruppe auflösen</button><button id="selTog">Schließen</button><button id="selGit">Abschluss mit Gitter</button><button class="d" id="selDel">Löschen</button><button id="selX" aria-label="Schließen">✕</button></div>
 
 <section class="sheet" id="sh-mass">
  <h2>Maße vor Ort</h2>
@@ -237,7 +239,7 @@ textarea{height:80px;padding:8px 10px}
 <section class="sheet" id="sh-tpl">
  <h2>Vorlage einfügen</h2>
  <button class="btn red" id="tplHalb" type="button">Halbseitige Sperre</button>
- <p class="note">Enthält: Absperrschrankengitter (3 Seiten, zur Bordsteinkante offen und schraffiert), Absperrschranke über den Gehweg vorne und hinten (2,5 m Abstand, je 4 Warnleuchten), Leitbaken mit Warnleuchte an den Fahrbahnecken, VZ 123 für beide Richtungen mit Maß 30m-50m, Fußgänger links/rechts (1000-12/1000-22) zwischen Schranke und Gitter. Die Sperre wird an der Hauswand angelegt. Danach ist alles einzeln verschiebbar, Maße über „Vorlage ändern“.</p>
+ <p class="note">Enthält: Absperrschrankengitter (3 Seiten, zur Bordsteinkante offen und schraffiert), Absperrschranke über den Gehweg vorne und hinten (2,5 m Abstand, je 4 Warnleuchten), Leitbaken mit Warnleuchte oben an den Fahrbahnecken, VZ 123 für beide Richtungen mit Maß 30m-50m, Fußgänger links/rechts (1000-12/1000-22) zwischen Schranke und Gitter. Die Sperre wird an der Hauswand angelegt. Danach ist alles einzeln verschiebbar, Maße über „Vorlage ändern“.</p>
 </section>
 
 <section class="sheet" id="sh-pick">
@@ -423,15 +425,23 @@ function render(){G.clearLayers();
    const rot=an>90||an<-90?an+180:an,t=l.label||fm(dist(a,b));
    L.marker(mid(a,b),{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[0,0],html:`<span class="lbl" style="transform:translate(-50%,-50%) rotate(${rot}deg) translateY(-9px)">${esc(t)}</span>`})}).addTo(G)}}
  for(const s of P.signs){const d=SIG[s.t]||{nr:'?'};const[w,h]=boxOf(s.t);const m=L.marker([s.lat,s.lng],{draggable:true,icon:L.divIcon({className:'',iconSize:[w,h],iconAnchor:[w/2,h/2],
-   html:`<div class="sgn${sel&&(sel.o===s||(selG&&s.g===selG))?' sel':''}"><div class="ic" style="width:${w}px;height:${h}px;transform:rotate(${s.rot||0}deg)">${imgTag(s.t,s.txt)}</div>${s.t==='wl'?'':`<span class="nr" style="top:${h+2}px">${esc(d.nr)}</span>`}</div>`})}).addTo(G);
+   html:`<div class="sgn${sel&&(sel.o===s||(selG&&s.g===selG))?' sel':''}"><div class="ic" style="width:${w}px;height:${h}px;transform:rotate(${s.rot||0}deg)">${imgTag(s.t,s.txt)}${s.wl?'<i class="lamp"></i>':''}</div>${s.t==='wl'?'':`<span class="nr" style="top:${h+2}px">${esc(d.nr)}</span>`}</div>`})}).addTo(G);
   m.on('click',()=>select('sign',s));m.on('dragstart',snap);m.on('dragend',()=>{const p=m.getLatLng();s.lat=p.lat;s.lng=p.lng;save();renderList()})}
  for(const t of P.texts){const m=L.marker([t.lat,t.lng],{draggable:true,icon:L.divIcon({className:'',iconSize:[0,0],html:`<span class="txt${sel&&sel.o===t?' sel':''}">${esc(t.txt)}</span>`})}).addTo(G);
   m.on('click',()=>select('text',t));m.on('dragstart',snap);m.on('dragend',()=>{const p=m.getLatLng();t.lat=p.lat;t.lng=p.lng;save()})}
  if(selG){const its=[...P.lines.filter(l=>l.g===selG).flatMap(l=>l.pts),...P.signs.filter(x=>x.g===selG).map(x=>[x.lat,x.lng])];
   if(its.length){const ab=P.lines.filter(l=>l.g===selG&&l.kind==='abs').flatMap(l=>l.pts),c0=cent(ab.length?ab:its);
    const h=L.marker(c0,{draggable:true,zIndexOffset:1000,icon:L.divIcon({className:'',iconSize:[46,46],iconAnchor:[23,23],html:'<div class="mv" title="Ganze Vorlage verschieben">✥</div>'})}).addTo(G);
-   h.on('dragend',()=>{const p=h.getLatLng(),dl=p.lat-c0[0],dn=p.lng-c0[1];snap();moveGroup(selG,dl,dn);render();save()})}}
+   h.on('dragend',()=>{const p=h.getLatLng(),dl=p.lat-c0[0],dn=p.lng-c0[1];snap();moveGroup(selG,dl,dn);render();save()});
+   const cp=map.latLngToLayerPoint(c0),rp=map.layerPointToLatLng([cp.x+80,cp.y]);
+   const rh=L.marker(rp,{draggable:true,zIndexOffset:1000,icon:L.divIcon({className:'',iconSize:[46,46],iconAnchor:[23,23],html:'<div class="mv rt" title="Ganze Vorlage drehen">⟳</div>'})}).addTo(G);
+   const da=()=>{const q=map.latLngToLayerPoint(rh.getLatLng());return Math.atan2(q.y-cp.y,q.x-cp.x)*180/Math.PI};
+   rh.on('drag',()=>toast('Drehen: '+Math.round(da())+'°',800));
+   rh.on('dragend',()=>{const d=da();if(Math.abs(d)<.5)return render();snap();rotGroup(selG,c0,d);render();save()})}}
  renderList()}
+function rotGroup(g,c,deg){const f=-deg*Math.PI/180,co=Math.cos(f),si=Math.sin(f),rp=p=>{const v=ENU.to(c,p);return ENU.from(c,[v[0]*co-v[1]*si,v[0]*si+v[1]*co])};
+ P.lines.forEach(l=>{if(l.g===g)l.pts=l.pts.map(rp)});P.signs.forEach(x=>{if(x.g===g){const q=rp([x.lat,x.lng]);x.lat=q[0];x.lng=q[1];x.rot=((x.rot||0)+deg)%360}});
+ const t=(P.tpls||[]).find(x=>x.id===g);if(t){t.a=rp(t.a);t.b=rp(t.b);t.rotD=((t.rotD||0)+deg)%360}}
 function moveGroup(g,dl,dn){const mv=p=>[p[0]+dl,p[1]+dn];P.lines.forEach(l=>{if(l.g===g)l.pts=l.pts.map(mv)});P.signs.forEach(x=>{if(x.g===g){x.lat+=dl;x.lng+=dn}});
  const t=(P.tpls||[]).find(x=>x.id===g);if(t){t.a=mv(t.a);t.b=mv(t.b)}}
 function snap(){hist.push(JSON.stringify({areas:P.areas,lines:P.lines,signs:P.signs,texts:P.texts,tpls:P.tpls||[]}));if(hist.length>60)hist.shift()}
@@ -442,9 +452,12 @@ function select(k,o){if(mode)return;sel={k,o};$('#selTpl').style.display=o.g&&(P
  $('#selT').textContent=n;$('#selRot').style.display=k==='sign'?'':'none';
  $('#selTog').style.display=k==='line'&&o.kind==='abs'&&!o.g?'':'none';$('#selTog').textContent=o.closed?'Öffnen':'Schließen';
  $('#selGit').style.display=k==='line'&&o.kind==='abs'&&o.closed&&!o.g?'':'none';$('#selGit').textContent=o.closeG?'Abschluss ohne Gitter':'Abschluss mit Gitter';
+ $('#selUng').style.display=o.g?'':'none';$('#selFlip').style.display=k==='sign'&&/^z1000-[12]2$/.test(o.t)?'':'none';
  $('#selTxt').style.display=(k==='sign'&&!(SIG[o.t]||{}).t)?'none':'';$('#sel').style.display='flex';render()}
 const unsel=()=>{sel=null;$('#sel').style.display='none';render()};
 $('#selX').onclick=unsel;
+$('#selFlip').onclick=()=>{if(!sel)return;snap();sel.o.t=sel.o.t==='z1000-12'?'z1000-22':'z1000-12';render();save()};
+$('#selUng').onclick=()=>{if(!sel||!sel.o.g)return;snap();const g=sel.o.g;[...P.lines,...P.signs,...P.areas,...P.texts].forEach(e=>{if(e.g===g)delete e.g});P.tpls=(P.tpls||[]).filter(t=>t.id!==g);unsel();save();toast('Gruppe aufgelöst. Alle Teile sind jetzt einzeln verschiebbar.',3000)};
 $('#selDel').onclick=()=>{if(!sel)return;snap();const arr={area:P.areas,line:P.lines,sign:P.signs,text:P.texts}[sel.k];arr.splice(arr.indexOf(sel.o),1);unsel();save()};
 $('#selRot').onclick=()=>{if(!sel)return;snap();sel.o.rot=((sel.o.rot||0)+45)%360;render();save()};
 $('#selTog').onclick=()=>{if(!sel)return;if(sel.o.pts.length<3)return toast('Zum Schließen mindestens 3 Punkte nötig');snap();sel.o.closed=!sel.o.closed;select(sel.k,sel.o);save()};
@@ -497,7 +510,7 @@ function buildTpl(t){P.lines=P.lines.filter(e=>e.g!==t.id);P.signs=P.signs.filte
  /* Absperrschranken vor und hinter der Sperre über den Gehweg, je 4 Warnleuchten */
  for(const s0 of [-sd,L_+sd]){P.lines.push({id:uid(),g,kind:'sch',pts:[Q(s0,0),Q(s0,sw)],label:''});for(let i=0;i<4;i++)sg('wl',Q(s0,sw*(i+.5)/4))}
  /* Leitbaken an den fahrbahnseitigen Ecken mit Warnleuchte */
- [[0,'z605-10'],[L_,'z605-20']].forEach(([s0,tt])=>{const pb=Q(s0,w+.8);P.signs.push({id:uid(),g,t:tt,lat:pb[0],lng:pb[1],txt:'',rot:rotU});sg('wl',Q(s0,w+1.3))});
+ [[0,'z605-10'],[L_,'z605-20']].forEach(([s0,tt])=>{const pb=Q(s0,w+.8);P.signs.push({id:uid(),g,t:tt,lat:pb[0],lng:pb[1],txt:'',rot:rotU,wl:true})});
  /* VZ 123: vor der Sperre auf dem Gehweg, nach der Sperre gegenüber; Maß bis zur Absperrung */
  /* Im Plan nicht maßstäblich: VZ 123 nah an der Sperre, Beschriftung der echten Aufstellentfernung */
  const d=Math.max(4,num(t.dp)||10),lab=t.dl||'30m-50m',qf=gw+t.fb;sg('z123',Q(-d,gw/2));sg('z123',Q(L_+d,qf+1));
@@ -507,7 +520,7 @@ function buildTpl(t){P.lines=P.lines.filter(e=>e.g!==t.id);P.signs=P.signs.filte
  if(t.fg!=='none'){const rotN=ang(Q(0,0),Q(0,1)),R22=t.side==='r';
   let rr=((rotN%360)+360)%360;if(rr>90&&rr<270)rr-=180;/* lesbar, im Winkel der Schranke */
   const put=(tt,p)=>P.signs.push({id:uid(),g,t:tt,lat:p[0],lng:p[1],txt:'',rot:rr});
-  put(R22?'z1000-22':'z1000-12',Q(-sd/2,sw/2));put(R22?'z1000-12':'z1000-22',Q(L_+sd/2,sw/2))}}
+  put(R22?'z1000-12':'z1000-22',Q(-sd/2,sw/2));put(R22?'z1000-22':'z1000-12',Q(L_+sd/2,sw/2))}}
 function tplForm(t,isNew){return new Promise(r=>{const f=$('#tdlg');f.style.display='flex';
  $('#t_L').value=String(t.L.toFixed(2)).replace('.',',');$('#t_w').value=String(t.w).replace('.',',');$('#t_d').value=t.dl||'30m-50m';$('#t_gw').value=String(t.gw??2).replace('.',',');$('#t_sd').value=String(t.sd??2.5).replace('.',',');$('#t_fb').value=String(t.fb).replace('.',',');
  const segs={side:t.side,fg:t.fg==='none'?'none':'auto'};$$('#tdlg .seg').forEach(sg=>{const k=sg.dataset.k;sg.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.v===segs[k]);b.onclick=()=>{segs[k]=b.dataset.v;sg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}})});
@@ -621,7 +634,7 @@ function material(){const rows=[];let pan=0,gf=0,glen=0;
  P.signs.forEach(s=>{const d=SIG[s.t];if(!d)return;
   if(d.k==='s'){const k='VZ '+d.nr+' '+d.n+(s.t==='z274'?' '+s.txt+' km/h':'');sc[k]=(sc[k]||0)+1;st++}
   else if(d.k==='zz'){const k='Zusatzzeichen „'+s.txt+'“ (am Ständer des Hauptzeichens)';sc[k]=(sc[k]||0)+1}
-  else if(d.k==='bake'){const k='Leitbake '+d.nr+' '+d.n.replace('Leitbake ','');bk[k]=(bk[k]||0)+1}
+  else if(d.k==='bake'){if(s.wl)wl++;const k='Leitbake '+d.nr+' '+d.n.replace('Leitbake ','');bk[k]=(bk[k]||0)+1}
   else if(d.k==='schranke')sch++;else if(d.k==='wl')wl++});
  sch+=P.lines.filter(l=>l.kind==='sch').length;
  Object.entries(sc).sort().forEach(([k,n])=>rows.push([n,k]));
@@ -671,7 +684,7 @@ async function mapCanvas(){const z=map.getZoom(),size=map.getSize(),K=2,cv=docum
    let r=an;if(r>Math.PI/2||r<-Math.PI/2)r+=Math.PI;g.save();g.translate((a[0]+b[0])/2,(a[1]+b[1])/2);g.rotate(r);text(l.label||fm(dist(l.pts[0],l.pts[1])),0,-10*K);g.restore()}}
  for(const t of P.texts){const[x,y]=px([t.lat,t.lng]);g.font=`600 ${13*K}px Arial,sans-serif`;const w=g.measureText(t.txt).width+12*K;g.fillStyle='#fff';g.fillRect(x-w/2,y-11*K,w,22*K);g.strokeStyle='#000';g.lineWidth=1.5*K;g.strokeRect(x-w/2,y-11*K,w,22*K);g.fillStyle='#000';g.textAlign='center';g.textBaseline='middle';g.fillText(t.txt,x,y)}
  for(const s of P.signs){const i=(await loadImg(srcOf(s.t,s.txt)))||(await loadImg(dataURI(drawnSVG(s.t,s.txt))));const[x,y]=px([s.lat,s.lng]),[bw,bh]=boxOf(s.t,34).map(v=>v*K);
-  if(i){g.save();g.translate(x,y);g.rotate((s.rot||0)*Math.PI/180);g.drawImage(i,-bw/2,-bh/2,bw,bh);g.restore()}if(s.t!=='wl')text((SIG[s.t]||{nr:'?'}).nr,x,y+bh/2+7*K,'#000',10)}
+  if(i){g.save();g.translate(x,y);g.rotate((s.rot||0)*Math.PI/180);g.drawImage(i,-bw/2,-bh/2,bw,bh);if(s.wl){g.beginPath();g.arc(0,-bh/2-3*K,5*K,0,7);g.fillStyle='#f7b500';g.fill();g.lineWidth=1.5*K;g.strokeStyle='#000';g.stroke()}g.restore()}if(s.t!=='wl')text((SIG[s.t]||{nr:'?'}).nr,x,y+bh/2+7*K,'#000',10)}
  return{cv,fails}}
 function svgPng(svg,w,h){return new Promise(r=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(i,0,0,w,h);r(c.toDataURL('image/png'))};i.onerror=()=>r(null);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
 $('#mkpdf').onclick=async()=>{const st=$('#pdfst');st.textContent='Karte wird geladen …';$('#mkpdf').disabled=true;
