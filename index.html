@@ -104,12 +104,28 @@ textarea{height:80px;padding:8px 10px}
 .leaflet-control-attribution{font-size:10px!important;max-width:70vw}
 .leaflet-control-scale{margin-bottom:6px!important}
 .vtx{width:14px;height:14px;border-radius:50%;background:var(--yel);border:2px solid #000;transform:translate(-50%,-50%)}
+#auth{position:fixed;inset:0;z-index:3000;background:var(--bg);display:none;align-items:center;justify-content:center;padding:calc(var(--st) + 20px) 20px calc(var(--sb) + 20px);overflow:auto}
+#auth .ac{background:#fff;border-radius:18px;padding:22px 18px;width:min(420px,100%)}
+#auth .brand.big{font:700 28px/1 "Barlow Condensed",sans-serif;display:flex;align-items:center;gap:8px;margin-bottom:18px}
+#auth .brand.big i{display:inline-block;width:24px;height:24px;background:repeating-linear-gradient(-45deg,var(--red) 0 5px,#fff 5px 10px);border-radius:4px;border:1px solid #0002}
+#auth .seg{margin-bottom:6px}
+.lnk{border:0;background:none;color:var(--mut);text-decoration:underline;margin-top:12px;padding:6px 0;font-size:15px}
+#a_msg{min-height:1.4em}#a_msg.err{color:var(--red)}
+#bell{position:relative;display:none}
+#bell b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font:700 12px/20px Barlow,sans-serif;padding:0 5px;display:none}
+.usr{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.usr .act{display:flex;gap:8px;margin-top:8px}.usr .act button{flex:1;height:42px;border-radius:10px;border:0;font-weight:600}
+.usr .ok{background:var(--ok);color:#fff}.usr .no{background:#eef0f3}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:9px;background:#eef0f3;margin-left:6px}
+.pill.pending{background:#fff1c7}.pill.approved{background:#dcefe2}.pill.rejected{background:#fdecee}
+.sheet .x{position:sticky;top:-6px;float:right;width:44px;height:44px;border-radius:22px;border:0;background:#eef0f3;color:var(--ink);font-size:20px;line-height:44px;margin:-6px -4px 4px 10px;z-index:2;box-shadow:0 1px 4px #0002}
 </style>
 </head>
 <body>
 <header id="top">
  <div class="brand"><i></i>Baustellenplan</div>
  <input id="q" type="search" placeholder="Adresse suchen" autocomplete="off" enterkeyhint="search">
+ <button class="ib" id="bell" title="Registrierungen" aria-label="Registrierungen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/></svg><b></b></button>
  <button class="ib" id="gps" title="Mein Standort" aria-label="Mein Standort"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
 </header>
 <div id="res"></div>
@@ -188,7 +204,8 @@ textarea{height:80px;padding:8px 10px}
  </div>
  <label for="s_fuss">Füße bei Gittern</label>
  <select id="s_fuss"><option value="geteilt">Gitter teilen sich Füße (Gitter + 1)</option><option value="2">2 Füße je Gitter</option></select>
- <p class="note">Alle Daten bleiben nur auf diesem Gerät gespeichert.</p>
+ <p class="note">Alle Baustellendaten bleiben nur auf diesem Gerät gespeichert.</p>
+ <button class="btn lt" id="logout" type="button">Abmelden</button>
 </section>
 
 <section class="sheet" id="sh-fotos">
@@ -211,6 +228,11 @@ textarea{height:80px;padding:8px 10px}
  <div id="slist"></div>
 </section>
 
+<section class="sheet" id="sh-admin">
+ <h2>Nutzer freischalten</h2>
+ <div id="ulist"></div>
+</section>
+
 <section class="sheet" id="sh-pick">
  <h2>Verkehrszeichen wählen</h2>
  <div id="pick"></div>
@@ -225,10 +247,37 @@ textarea{height:80px;padding:8px 10px}
  <button data-tab="pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>PDF</button>
 </nav>
 <div id="dlg"><div><h3 id="dlgT" style="margin-top:0"></h3><input id="dlgI"><div class="b"><button class="btn lt" id="dlgNo">Abbrechen</button><button class="btn" id="dlgOk">OK</button></div></div></div>
+<div id="auth">
+ <div class="ac">
+  <div class="brand big"><i></i>Baustellenplan</div>
+  <div id="a_form">
+   <div class="seg" id="a_tabs"><button data-a="in" class="on">Anmelden</button><button data-a="up">Registrieren</button></div>
+   <form id="a_f" autocomplete="on">
+    <div id="a_reg" style="display:none">
+     <label for="a_name">Name</label><input id="a_name" autocomplete="name">
+     <label for="a_firma">Firma</label><input id="a_firma" autocomplete="organization">
+    </div>
+    <label for="a_mail">E-Mail</label><input id="a_mail" type="email" autocomplete="username" inputmode="email" required>
+    <label for="a_pw">Passwort</label><input id="a_pw" type="password" autocomplete="current-password" minlength="8" required>
+    <button class="btn red" id="a_go" type="submit">Anmelden</button>
+   </form>
+   <button class="lnk" id="a_reset" type="button">Passwort vergessen?</button>
+  </div>
+  <div id="a_wait" style="display:none">
+   <h2 id="a_wt">Zugang wartet auf Freischaltung</h2>
+   <p id="a_wp">Deine Registrierung ist eingegangen. Sobald der Administrator dich freischaltet, kannst du die App nutzen.</p>
+   <button class="btn" id="a_re" type="button">Erneut prüfen</button>
+   <button class="btn lt" id="a_out" type="button">Abmelden</button>
+  </div>
+  <p id="a_msg" class="note"></p>
+ </div>
+</div>
 <div id="toast"></div>
 
 <script src="lib/leaflet.js"></script>
 <script src="lib/jspdf.umd.min.js"></script>
+<script src="lib/supabase.js"></script>
+<script src="config.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -435,9 +484,12 @@ $('#gps').onclick=()=>{if(!navigator.geolocation)return toast('Standort nicht ve
   ()=>toast('Standort nicht freigegeben'),{enableHighAccuracy:true,timeout:15000})};
 
 /* ---------- Tabs ---------- */
-function tab(t){$$('.sheet').forEach(s=>s.classList.toggle('on',s.id==='sh-'+t));$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===(t==='pick'?'map':t)));
+let curTab='map',tabStack=[];
+function closeSheet(){tabStack.pop();tab(tabStack.pop()||'map')}
+function tab(t){curTab=t;if(t==='map')tabStack=[];else{tabStack=tabStack.filter(x=>x!==t);tabStack.push(t)}$$('.sheet').forEach(s=>s.classList.toggle('on',s.id==='sh-'+t));$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===(t==='pick'?'map':t)));
  if(t==='mass')calc();if(t==='fotos')renderPhotos();if(t==='pdf')renderList();if(t==='daten')renderPlist();setTimeout(()=>map.invalidateSize(),50)}
 $$('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+$$('.sheet').forEach(sh=>{const b=document.createElement('button');b.className='x';b.type='button';b.setAttribute('aria-label','Schließen');b.textContent='✕';b.onclick=closeSheet;sh.prepend(b)});
 
 /* ---------- Maße / Querschnitt ---------- */
 const QF=['gwL','fb','gwR','len','br','abs','minFb','minGw'];
@@ -593,9 +645,53 @@ $('#mkpdf').onclick=async()=>{const st=$('#pdfst');st.textContent='Karte wird ge
  catch(e){st.textContent='Fehler beim Erstellen: '+e.message}
  $('#mkpdf').disabled=false};
 
-/* ---------- Start ---------- */
-(async()=>{await DB.open();projects=(await DB.get('projects'))||[];S=Object.assign(S,(await DB.get('settings'))||{});
- if(!projects.length)projects.push(blank());const cur=await DB.get('current');load(projects.find(p=>p.id===cur)||projects[0])})();
+/* ---------- Anmeldung, Freischaltung, Admin ---------- */
+const SB=(window.SB_URL&&window.SB_KEY&&window.supabase)?window.supabase.createClient(window.SB_URL,window.SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+let started=false,me=null,aMode='in';
+function startApp(){if(started)return;started=true;$('#auth').style.display='none';
+ (async()=>{await DB.open();projects=(await DB.get('projects'))||[];S=Object.assign(S,(await DB.get('settings'))||{});
+  if(!projects.length)projects.push(blank());const cur=await DB.get('current');load(projects.find(p=>p.id===cur)||projects[0])})()}
+const amsg=(t,err)=>{const e=$('#a_msg');e.textContent=t||'';e.classList.toggle('err',!!err)};
+function showAuth(view){$('#auth').style.display='flex';$('#a_form').style.display=view==='form'?'':'none';$('#a_wait').style.display=view==='form'?'none':''}
+$$('#a_tabs button').forEach(b=>b.onclick=()=>{aMode=b.dataset.a;$$('#a_tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ $('#a_reg').style.display=aMode==='up'?'':'none';$('#a_go').textContent=aMode==='up'?'Registrieren':'Anmelden';$('#a_pw').autocomplete=aMode==='up'?'new-password':'current-password';amsg('')});
+const STK='bp.ok.';
+async function checkProfile(user){me=user;let prof=null;
+ try{const{data,error}=await SB.from('profiles').select('*').eq('id',user.id).single();if(error)throw error;prof=data}catch(e){
+  try{if(localStorage.getItem(STK+user.id)==='1'){startApp();return}}catch(x){}showAuth('wait');$('#a_wt').textContent='Keine Verbindung';$('#a_wp').textContent='Bitte mit Internet verbinden und erneut prüfen.';return}
+ if(prof.status==='approved'){try{localStorage.setItem(STK+user.id,'1')}catch(x){}startApp();if(prof.is_admin)initAdmin();return}
+ try{localStorage.removeItem(STK+user.id)}catch(x){}
+ showAuth('wait');if(prof.status==='rejected'){$('#a_wt').textContent='Zugang nicht freigegeben';$('#a_wp').textContent='Deine Registrierung wurde abgelehnt. Bitte wende dich an den Administrator.'}
+ else{$('#a_wt').textContent='Zugang wartet auf Freischaltung';$('#a_wp').textContent='Deine Registrierung ist eingegangen. Sobald der Administrator dich freischaltet, kannst du die App nutzen.'}}
+const deErr=m=>/Invalid login/i.test(m)?'E-Mail oder Passwort falsch.':/not confirmed/i.test(m)?'Bitte zuerst den Link in der Bestätigungs-E-Mail antippen.':/already registered/i.test(m)?'Diese E-Mail ist schon registriert. Bitte anmelden.':/Password should/i.test(m)?'Das Passwort muss mindestens 8 Zeichen haben.':/rate limit/i.test(m)?'Zu viele Versuche. Bitte später erneut probieren.':m;
+$('#a_f').onsubmit=async e=>{e.preventDefault();const mail=$('#a_mail').value.trim(),pw=$('#a_pw').value;amsg('Bitte warten …');$('#a_go').disabled=true;
+ try{if(aMode==='up'){if(!$('#a_name').value.trim())throw new Error('Bitte Namen angeben.');if(pw.length<8)throw new Error('Password should be at least 8');
+   const{data,error}=await SB.auth.signUp({email:mail,password:pw,options:{data:{name:$('#a_name').value.trim(),firma:$('#a_firma').value.trim()},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
+   if(data.session)await checkProfile(data.user);else amsg('Fast geschafft: Bitte den Link in der E-Mail an '+mail+' antippen. Danach wird dein Zugang vom Administrator freigeschaltet.')}
+  else{const{data,error}=await SB.auth.signInWithPassword({email:mail,password:pw});if(error)throw error;amsg('');await checkProfile(data.user)}}
+ catch(x){amsg(deErr(x.message||String(x)),true)}$('#a_go').disabled=false};
+$('#a_reset').onclick=async()=>{const mail=$('#a_mail').value.trim();if(!mail)return amsg('Bitte zuerst die E-Mail eintragen.',true);
+ const{error}=await SB.auth.resetPasswordForEmail(mail,{redirectTo:location.origin+location.pathname});amsg(error?deErr(error.message):'Link zum Zurücksetzen wurde an '+mail+' geschickt.',!!error)};
+$('#a_re').onclick=()=>me&&checkProfile(me);
+async function logout(){try{if(me)localStorage.removeItem(STK+me.id)}catch(x){}if(SB)await SB.auth.signOut();location.reload()}
+$('#a_out').onclick=logout;$('#logout').onclick=logout;
+/* Admin */
+let adminCh=null;
+async function initAdmin(){$('#bell').style.display='';await loadUsers();
+ if(!adminCh)adminCh=SB.channel('profiles-admin').on('postgres_changes',{event:'*',schema:'public',table:'profiles'},p=>{if(p.eventType==='INSERT')toast('Neue Registrierung: '+(p.new.name||p.new.email),4000);loadUsers()}).subscribe()}
+async function loadUsers(){const{data,error}=await SB.from('profiles').select('*').order('created_at',{ascending:false});if(error){$('#ulist').textContent='Fehler: '+error.message;return}
+ const pend=data.filter(u=>u.status==='pending');const b=$('#bell b');b.textContent=pend.length;b.style.display=pend.length?'block':'none';
+ const lab={pending:'wartet',approved:'freigeschaltet',rejected:'abgelehnt'};
+ $('#ulist').innerHTML=data.length?data.map(u=>`<div class="usr"><b>${esc(u.name||'Ohne Namen')}</b><span class="pill ${esc(u.status)}">${lab[u.status]||esc(u.status)}</span>${u.is_admin?'<span class="pill">Admin</span>':''}
+  <div class="note" style="margin:2px 0 0">${esc(u.email)}${u.firma?', '+esc(u.firma):''}<br>registriert ${esc(ts(u.created_at))}</div>
+  ${u.is_admin?'':`<div class="act">${u.status!=='approved'?`<button class="ok" data-u="${esc(u.id)}" data-s="approved">Freischalten</button>`:''}${u.status!=='rejected'?`<button class="no" data-u="${esc(u.id)}" data-s="rejected">${u.status==='approved'?'Sperren':'Ablehnen'}</button>`:''}</div>`}</div>`).join(''):'<p class="note">Noch keine Nutzer.</p>'}
+$('#ulist').onclick=async e=>{const b=e.target.closest('[data-u]');if(!b)return;b.disabled=true;
+ const{error}=await SB.from('profiles').update({status:b.dataset.s,decided_at:new Date().toISOString()}).eq('id',b.dataset.u);if(error)toast('Fehler: '+error.message);else toast(b.dataset.s==='approved'?'Freigeschaltet':'Gesperrt');loadUsers()};
+$('#bell').onclick=()=>{tab('admin');loadUsers()};
+/* Start */
+if(!SB){$('#logout').style.display='none';startApp()}
+else{SB.auth.onAuthStateChange(async(ev,s)=>{if(ev==='PASSWORD_RECOVERY'){const v=await ask('Neues Passwort (mind. 8 Zeichen)','');if(v&&v.length>=8){const{error}=await SB.auth.updateUser({password:v});toast(error?deErr(error.message):'Passwort geändert')}}});
+ SB.auth.getSession().then(({data})=>{if(data.session)checkProfile(data.session.user);else showAuth('form')})}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
