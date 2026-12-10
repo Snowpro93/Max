@@ -6,9 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Baustellenplan">
+<meta name="apple-mobile-web-app-title" content="VRAO-Planer">
 <meta name="theme-color" content="#16191d">
-<title>Baustellenplan</title>
+<title>VRAO-Planer</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -119,11 +119,12 @@ textarea{height:80px;padding:8px 10px}
 .pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:9px;background:#eef0f3;margin-left:6px}
 .pill.pending{background:#fff1c7}.pill.approved{background:#dcefe2}.pill.rejected{background:#fdecee}
 .sheet .x{position:sticky;top:-6px;float:right;width:44px;height:44px;border-radius:22px;border:0;background:#eef0f3;color:var(--ink);font-size:20px;line-height:44px;margin:-6px -4px 4px 10px;z-index:2;box-shadow:0 1px 4px #0002}
+.alogo{display:block;width:100%;height:auto;margin:0 0 16px}.slogo{display:block;width:min(260px,70%);height:auto;margin:0 0 12px}
 </style>
 </head>
 <body>
 <header id="top">
- <div class="brand"><i></i>Baustellenplan</div>
+ <div class="brand"><i></i>VRAO-Planer</div>
  <input id="q" type="search" placeholder="Adresse suchen" autocomplete="off" enterkeyhint="search">
  <button class="ib" id="gps" title="Mein Standort" aria-label="Mein Standort"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
 </header>
@@ -172,6 +173,7 @@ textarea{height:80px;padding:8px 10px}
 </section>
 
 <section class="sheet" id="sh-daten">
+ <img src="logo.jpg" alt="Siladi Aurel" class="slogo">
  <h2>Baustelle</h2>
  <div class="plist" id="plist"></div>
  <div class="row"><button class="btn lt" id="pNew">+ Neue Baustelle</button><button class="btn lt" id="pDel">Diese löschen</button></div>
@@ -243,7 +245,7 @@ textarea{height:80px;padding:8px 10px}
 <div id="dlg"><div><h3 id="dlgT" style="margin-top:0"></h3><input id="dlgI"><div class="b"><button class="btn lt" id="dlgNo">Abbrechen</button><button class="btn" id="dlgOk">OK</button></div></div></div>
 <div id="auth">
  <div class="ac">
-  <div class="brand big"><i></i>Baustellenplan</div>
+  <img src="logo.jpg" alt="Siladi Aurel, Abbruch und Entkernungen" class="alogo"><div class="brand big"><i></i>VRAO-Planer</div>
   <div id="a_form">
    
    <form id="a_f" autocomplete="on">
@@ -594,10 +596,11 @@ async function mapCanvas(){const z=map.getZoom(),size=map.getSize(),K=2,cv=docum
 function svgPng(svg,w,h){return new Promise(r=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(i,0,0,w,h);r(c.toDataURL('image/png'))};i.onerror=()=>r(null);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
 $('#mkpdf').onclick=async()=>{const st=$('#pdfst');st.textContent='Karte wird geladen …';$('#mkpdf').disabled=true;
  try{const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),Wp=210,M=10;
-  doc.setFillColor(22,25,29);doc.rect(0,0,Wp,24,'F');doc.setFillColor(204,10,30);doc.rect(0,24,Wp,1.2,'F');
-  doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('Lageplan / Verkehrszeichenplan',M,10);
-  doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.text(doc.splitTextToSize((P.ort||'Ort der Arbeitsstelle')+'  |  '+(P.beh||''),Wp-2*M),M,16);
-  doc.text([P.art,P.rp?'Regelplan '+P.rp:''].filter(Boolean).join('  |  '),M,21);doc.setTextColor(0);
+  const lg=await loadImg('logo.jpg');if(lg){const lw=52;doc.addImage(lg,'JPEG',Wp-M-lw,5,lw,lw*lg.height/lg.width)}
+  doc.setFillColor(204,10,30);doc.rect(0,24,Wp,1.2,'F');
+  doc.setTextColor(0);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('Lageplan / Verkehrszeichenplan',M,10);
+  doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.text(doc.splitTextToSize((P.ort||'Ort der Arbeitsstelle')+'  |  '+(P.beh||''),Wp-2*M-58),M,16);
+  doc.text([P.art,P.rp?'Regelplan '+P.rp:''].filter(Boolean).join('  |  '),M,21);
   let y=30;const kv=[['Zeitraum',[deDate(P.von),deDate(P.bis)].filter(Boolean).join(' bis ')+(P.zeit?'  ('+P.zeit+')':'')],['Maßnahme',P.mass],['Antragsteller',(S.firma||'').replace(/\n/g,', ')],['Verkehrssicherung',[S.vs,S.tel].filter(Boolean).join(', ')],['Aktenzeichen',P.az]].filter(r=>r[1]);
   doc.setFontSize(9);kv.forEach(([k,v])=>{doc.setFont('helvetica','bold');doc.text(k,M,y);doc.setFont('helvetica','normal');const t=doc.splitTextToSize(v,Wp-2*M-34);doc.text(t,M+34,y);y+=4.4*t.length});
   y+=2;const {cv,fails}=await mapCanvas();st.textContent='PDF wird erstellt …';
