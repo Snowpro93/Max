@@ -658,7 +658,10 @@ async function logout(){if(!(await confirmD('Abmelden'+(USER?' ('+USER+')':'')+'
 $('#logout').onclick=logout;$('#out').onclick=logout;
 let okU=null;try{const l=JSON.parse(localStorage.getItem(LK)||'null');if(l&&KONTEN.some(k=>k.u===l.u&&k.h.slice(0,16)===l.h))okU=l.u}catch(x){}
 if(!KONTEN.length){$('#logout').style.display='none';startApp()}else if(okU)startApp(okU);else $('#auth').style.display='flex';
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+ const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl&&!reloaded){reloaded=true;location.reload()}});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update()})}).catch(()=>{})}
 }
 </script>
 </body>
