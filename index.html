@@ -236,7 +236,7 @@ textarea{height:80px;padding:8px 10px}
 <section class="sheet" id="sh-tpl">
  <h2>Vorlage einfügen</h2>
  <button class="btn red" id="tplHalb" type="button">Halbseitige Sperre</button>
- <p class="note">Enthält: Absperrschrankengitter (3 Seiten, zur Bordsteinkante offen und schraffiert), Absperrschranke vorne und hinten, 4 Warnleuchten, VZ 123 für beide Fahrtrichtungen, auf Wunsch Fußgängerführung. Danach ist alles einzeln verschiebbar, Maße über „Vorlage ändern“.</p>
+ <p class="note">Enthält: Absperrschrankengitter (3 Seiten, zur Bordsteinkante offen und schraffiert), Absperrschranke vorne und hinten im Abstand von 2,5 m mit je 4 Warnleuchten, VZ 123 für beide Fahrtrichtungen, auf Wunsch Fußgänger links/rechts (Zusatzzeichen 1000-12/1000-22) mittig hinter den Schranken. Danach ist alles einzeln verschiebbar, Maße über „Vorlage ändern“.</p>
 </section>
 
 <section class="sheet" id="sh-pick">
@@ -256,7 +256,8 @@ textarea{height:80px;padding:8px 10px}
  <h3 style="margin-top:0">Halbseitige Sperre</h3>
  <div class="row"><div><label for="t_L">Länge (m)</label><input id="t_L" inputmode="decimal"></div><div><label for="t_w">Breite (m)</label><input id="t_w" inputmode="decimal"></div></div>
  <label>Sperrfläche liegt, in Tipprichtung gesehen,</label><div class="seg" data-k="side"><button data-v="l" type="button">links</button><button data-v="r" type="button">rechts</button></div>
- <label>Fußgänger überleiten</label><div class="seg" data-k="fg"><button data-v="none" type="button">nicht nötig</button><button data-v="l" type="button">nach links</button><button data-v="r" type="button">nach rechts</button></div>
+ <label>Fußgänger überleiten (Richtung vorne, hinten gegengleich)</label><div class="seg" data-k="fg"><button data-v="none" type="button">nicht nötig</button><button data-v="l" type="button">nach links</button><button data-v="r" type="button">nach rechts</button></div>
+ <div class="row"><div><label for="t_sd">Abstand Absperrschranke (m)</label><input id="t_sd" inputmode="decimal"></div></div>
  <div class="row"><div><label for="t_d">Abstand VZ 123 (m)</label><input id="t_d" inputmode="decimal"></div><div><label for="t_fb">Fahrbahnbreite (m)</label><input id="t_fb" inputmode="decimal"></div></div>
  <div class="b"><button class="btn lt" id="t_no" type="button">Abbrechen</button><button class="btn" id="t_ok" type="button">Übernehmen</button></div>
  <button class="btn lt" id="t_del" type="button" style="color:#cc0a1e">Ganze Vorlage löschen</button>
@@ -307,7 +308,7 @@ const save=()=>{if(!started)return;clearTimeout(save.h);save.h=setTimeout(()=>{D
 
 /* ---------- Verkehrszeichen (amtliche Grafiken, gemeinfrei, Wikimedia Commons) ---------- */
 const R='#cc0a1e',B='#0b4ea2',WM='https://upload.wikimedia.org/wikipedia/commons/';
-const F={"z123":"a/a9/Zeichen_123_-_Arbeitsstelle%2C_StVO_2013.svg","z120":"0/08/Zeichen_120_-_Verengte_Fahrbahn%2C_StVO_1970.svg","z121-10":"1/15/Zeichen_121-10_-_einseitig_%28rechts%29_verengte_Fahrbahn%2C_StVO_1992.svg","z121-20":"a/a6/Zeichen_121-20_-_einseitig_%28links%29_verengte_Fahrbahn%2C_StVO_1992.svg","z205":"6/6f/Zeichen_205_-_Vorfahrt_gew%C3%A4hren%21_StVO_1970.svg","z208":"8/89/Zeichen_208_-_Dem_Gegenverkehr_Vorrang_gew%C3%A4hren%21_600x600%2C_StVO_1992.svg","z308":"f/f8/Zeichen_308_-_Vorrang_vor_dem_Gegenverkehr%2C_StVO_1992.svg","z283":"1/1b/Zeichen_283_-_Absolutes_Haltverbot%2C_StVO_2017.svg","z283-10":"8/80/Zeichen_283-10_-_Absolutes_Haltverbot_%28Anfang%29%2C_Aufstellung_rechts%2C_StVO_2013.svg","z283-20":"e/ee/Zeichen_283-20_-_Absolutes_Haltverbot_%28Ende%29%2C_Aufstellung_rechts%2C_StVO_2013.svg","z283-30":"6/68/Zeichen_283-30_-_Absolutes_Haltverbot_%28Mitte%29%2C_Aufstellung_rechts%2C_StVO_2013.svg","z286":"4/41/Zeichen_286-50_-_Eingeschr%C3%A4nktes_Halteverbot_%28ohne_Richtungspfeil%29%2C_StVO_1992.svg","z286-10":"a/a0/Zeichen_286-10_-_Eingeschr%C3%A4nktes_Halteverbot_%28Anfang%29%2C_Rechtsaufstellung%2C_StVO_1992.svg","z286-20":"f/f6/Zeichen_286-20_-_Eingeschr%C3%A4nktes_Halteverbot_%28Ende%29%2C_Rechtsaufstellung%2C_StVO_1992.svg","z286-30":"9/91/Zeichen_286-30_-_Eingeschr%C3%A4nktes_Halteverbot_%28Mitte%29%2C_Rechtsaufstellung%2C_StVO_1992.svg","z274-10":"0/02/Zeichen_274-10_-_Zul%C3%A4ssige_H%C3%B6chstgeschwindigkeit%2C_StVO_2017.svg","z274-20":"b/b8/Zeichen_274-20_-_Zul%C3%A4ssige_H%C3%B6chstgeschwindigkeit%2C_StVO_2017.svg","z274-30":"f/f4/Zeichen_274-30_-_Zul%C3%A4ssige_H%C3%B6chstgeschwindigkeit%2C_StVO_2017.svg","z274-40":"0/0f/Zeichen_274-40_-_Zul%C3%A4ssige_H%C3%B6chstgeschwindigkeit%2C_StVO_2017.svg","z274-50":"9/96/Zeichen_274-50_-_Zul%C3%A4ssige_H%C3%B6chstgeschwindigkeit%2C_StVO_2017.svg","z250":"d/d2/Zeichen_250_-_Verbot_f%C3%BCr_Fahrzeuge_aller_Art%2C_StVO_1992.svg","z259":"f/f6/Zeichen_259_-_Verbot_f%C3%BCr_Fu%C3%9Fg%C3%A4nger%2C_StVO_1992.svg","z222":"8/82/Zeichen_222_-_Vorgeschriebene_Vorbeifahrt%2C_Rechts_vorbei%2C_StVO_2017.svg","z222-10":"1/1b/Zeichen_222-10_-_Vorgeschriebene_Vorbeifahrt%2C_Links_vorbei%2C_StVO_2017.svg","z239":"5/5a/Zeichen_239_-_Sonderweg_Fu%C3%9Fg%C3%A4nger%2C_StVO_1992.svg","z600":"9/9d/Zeichen_600-30_-_Absperrschranke_%28100x800%29%3B_StVO_1992.svg","z605-10":"4/44/Zeichen_605-10_-_Leitbake_%28Aufstellung_rechts%29%2C_1000x250%3B_StVO_1992.svg","z605-20":"7/78/Zeichen_605-20_-_Leitbake_%28Aufstellung_links%29%2C_1000x250%3B_StVO_1992.svg"};
+const F={"z123":"a/a9/Zeichen_123_-_Arbeitsstelle%2C_StVO_2013.svg","z120":"0/08/Zeichen_120_-_Verengte_Fahrbahn%2C_StVO_1970.svg","z121-10":"1/15/Zeichen_121-10_-_einseitig_%28rechts%29_verengte_Fahrbahn%2C_StVO_1992.svg","z121-20":"a/a6/Zeichen_121-20_-_einseitig_%28links%29_verengte_Fahrbahn%2C_StVO_1992.svg","z205":"6/6f/Zeichen_205_-_Vorfahrt_gew%C3%A4hren%21_StVO_1970.svg","z208":"8/89/Zeichen_208_-_Dem_Gegenverkehr_Vorrang_gew%C3%A4hren%21_600x600%2C_StVO_1992.svg","z308":"f/f8/Zeichen_308_-_Vorrang_vor_dem_Gegenverkehr%2C_StVO_1992.svg","z283":"1/1b/Zeichen_283_-_Absolutes_Haltverbot%2C_StVO_2017.svg","z283-10":"8/80/Zeichen_283-10_-_Absolutes_Haltverbot_%28Anfang%29%2C_Aufstellung_rechts%2C_StVO_2013.svg","z283-20":"e/ee/Zeichen_283-20_-_Absolutes_Haltverbot_%28Ende%29%2C_Aufstellung_rechts%2C_StVO_2013.svg","z283-30":"6/68/Zeichen_283-30_-_Absolutes_Haltverbot_%28Mitte%29%2C_Aufstellung_rechts%2C_StVO_2013.svg","z286":"4/41/Zeichen_286-50_-_Eingeschr%C3%A4nktes_Halteverbot_%28ohne_Richtungspfeil%29%2C_StVO_1992.svg","z286-10":"a/a0/Zeichen_286-10_-_Eingeschr%C3%A4nktes_Halteverbot_%28Anfang%29%2C_Rechtsaufstellung%2C_StVO_1992.svg","z286-20":"f/f6/Zeichen_286-20_-_Eingeschr%C3%A4nktes_Halteverbot_%28Ende%29%2C_Rechtsaufstellung%2C_StVO_1992.svg","z286-30":"9/91/Zeichen_286-30_-_Eingeschr%C3%A4nktes_Halteverbot_%28Mitte%29%2C_Rechtsaufstellung%2C_StVO_1992.svg","z274-10":"0/02/Zeichen_274-10_-_Zul%C3%A4ssige_H%C3%B6chstgeschwindigkeit%2C_StVO_2017.svg","z274-20":"b/b8/Zeichen_274-20_-_Zul%C3%A4ssige_H%C3%B6chstgeschwindigkeit%2C_StVO_2017.svg","z274-30":"f/f4/Zeichen_274-30_-_Zul%C3%A4ssige_H%C3%B6chstgeschwindigkeit%2C_StVO_2017.svg","z274-40":"0/0f/Zeichen_274-40_-_Zul%C3%A4ssige_H%C3%B6chstgeschwindigkeit%2C_StVO_2017.svg","z274-50":"9/96/Zeichen_274-50_-_Zul%C3%A4ssige_H%C3%B6chstgeschwindigkeit%2C_StVO_2017.svg","z250":"d/d2/Zeichen_250_-_Verbot_f%C3%BCr_Fahrzeuge_aller_Art%2C_StVO_1992.svg","z259":"f/f6/Zeichen_259_-_Verbot_f%C3%BCr_Fu%C3%9Fg%C3%A4nger%2C_StVO_1992.svg","z222":"8/82/Zeichen_222_-_Vorgeschriebene_Vorbeifahrt%2C_Rechts_vorbei%2C_StVO_2017.svg","z222-10":"1/1b/Zeichen_222-10_-_Vorgeschriebene_Vorbeifahrt%2C_Links_vorbei%2C_StVO_2017.svg","z239":"5/5a/Zeichen_239_-_Sonderweg_Fu%C3%9Fg%C3%A4nger%2C_StVO_1992.svg","z600":"9/9d/Zeichen_600-30_-_Absperrschranke_%28100x800%29%3B_StVO_1992.svg","z605-10":"4/44/Zeichen_605-10_-_Leitbake_%28Aufstellung_rechts%29%2C_1000x250%3B_StVO_1992.svg","z1000-12":"d/dc/Zusatzzeichen_1000-12_-_Fu%C3%9Fg%C3%A4nger_Gehweg_gegen%C3%BCber_benutzen%2C_linksweisend%3B_StVO_1992.svg","z1000-22":"1/18/Zusatzzeichen_1000-22_-_Fu%C3%9Fg%C3%A4nger_Gehweg_gegen%C3%BCber_benutzen%2C_rechtsweisend_%28600x330%29%2C_StVO_1992.svg","z605-20":"7/78/Zeichen_605-20_-_Leitbake_%28Aufstellung_links%29%2C_1000x250%3B_StVO_1992.svg"};
 /* k: Art für die Stückliste (s = Schild auf Ständer, zz = Zusatzzeichen, bake, schranke, wl) ; a = Seitenverhältnis Breite/Höhe */
 const TRI=847/744;
 const SIG={
@@ -332,6 +333,8 @@ const SIG={
  z222:{nr:'222',n:'Vorgeschriebene Vorbeifahrt rechts',k:'s',a:1},
  'z222-10':{nr:'222-10',n:'Vorgeschriebene Vorbeifahrt links',k:'s',a:1},
  z239:{nr:'239',n:'Gehweg',k:'s',a:1},
+ 'z1000-12':{nr:'1000-12',n:'Fußgänger Gehweg gegenüber benutzen (links)',k:'s',a:600/330},
+ 'z1000-22':{nr:'1000-22',n:'Fußgänger Gehweg gegenüber benutzen (rechts)',k:'s',a:600/330},
  zz:{nr:'ZZ',n:'Zusatzzeichen (Text)',k:'zz',a:2,t:'Mo-Fr 7-17 h'},
  z600:{nr:'600-30',n:'Absperrschranke',k:'schranke',a:8},
  'z605-10':{nr:'605-10',n:'Leitbake (rechts)',k:'bake',a:.25},
@@ -481,21 +484,19 @@ function buildTpl(t){P.lines=P.lines.filter(e=>e.g!==t.id);P.signs=P.signs.filte
  const o=t.a,v=ENU.to(o,t.b),l0=Math.hypot(v[0],v[1])||1,u=[v[0]/l0,v[1]/l0],n=t.side==='r'?[u[1],-u[0]]:[-u[1],u[0]];
  const Q=(s,q)=>ENU.from(o,[u[0]*s+n[0]*q,u[1]*s+n[1]*q]),L_=t.L,w=t.w,g=t.id,sg=(tt,p,txt='')=>P.signs.push({id:uid(),g,t:tt,lat:p[0],lng:p[1],txt,rot:0});
  P.lines.push({id:uid(),g,kind:'abs',pts:[Q(0,0),Q(0,w),Q(L_,w),Q(L_,0)],closed:true,closeG:false,label:''});
- P.lines.push({id:uid(),g,kind:'sch',pts:[Q(-.6,0),Q(-.6,w)],label:''});
- P.lines.push({id:uid(),g,kind:'sch',pts:[Q(L_+.6,0),Q(L_+.6,w)],label:''});
- [[-.6,.2],[-.6,w-.2],[L_+.6,.2],[L_+.6,w-.2]].forEach(([s,q])=>sg('wl',Q(s,q)));
+ const sd=t.sd??2.5;
+ for(const s0 of [-sd,L_+sd]){P.lines.push({id:uid(),g,kind:'sch',pts:[Q(s0,0),Q(s0,w)],label:''});for(let i=0;i<4;i++)sg('wl',Q(s0,w*(i+.5)/4))}
  sg('z123',Q(-t.d,-1.2));sg('z123',Q(L_+t.d,t.fb+1.2));
- if(t.fg!=='none'){const txt='Fußgänger '+(t.fg==='l'?'←':'→')+' Gehweg gegenüber';
-  sg('z259',Q(-6,-1.5));sg('zz',Q(-6,-3.6),txt);sg('z259',Q(L_+6,-1.5));sg('zz',Q(L_+6,-3.6),txt)}}
+ if(t.fg!=='none'){const f=t.fg==='l'?'z1000-12':'z1000-22',b=t.fg==='l'?'z1000-22':'z1000-12';sg(f,Q(-sd/2,w/2));sg(b,Q(L_+sd/2,w/2))}}
 function tplForm(t,isNew){return new Promise(r=>{const f=$('#tdlg');f.style.display='flex';
- $('#t_L').value=String(t.L.toFixed(2)).replace('.',',');$('#t_w').value=String(t.w).replace('.',',');$('#t_d').value=t.d;$('#t_fb').value=String(t.fb).replace('.',',');
+ $('#t_L').value=String(t.L.toFixed(2)).replace('.',',');$('#t_w').value=String(t.w).replace('.',',');$('#t_d').value=t.d;$('#t_sd').value=String(t.sd??2.5).replace('.',',');$('#t_fb').value=String(t.fb).replace('.',',');
  const segs={side:t.side,fg:t.fg};$$('#tdlg .seg').forEach(sg=>{const k=sg.dataset.k;sg.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.v===segs[k]);b.onclick=()=>{segs[k]=b.dataset.v;sg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}})});
  $('#t_del').style.display=isNew?'none':'';
  const done=x=>{f.style.display='none';r(x)};
  $('#t_no').onclick=()=>done(null);$('#t_del').onclick=()=>done('del');
  $('#t_ok').onclick=()=>{const L_=num($('#t_L').value),w=num($('#t_w').value);if(L_<1||w<.5)return toast('Bitte Länge und Breite prüfen');
-  done(Object.assign(t,{L:L_,w,d:num($('#t_d').value)||50,fb:num($('#t_fb').value)||6,side:segs.side,fg:segs.fg}))}})}
-async function newTpl(a,b){const t={id:uid(),type:'halb',a,b,L:dist(a,b),w:P.q.br||3,d:50,fb:P.q.fb||6.5,side:'r',fg:'none'};
+  done(Object.assign(t,{L:L_,w,d:num($('#t_d').value)||50,sd:Math.max(.5,num($('#t_sd').value)||2.5),fb:num($('#t_fb').value)||6,side:segs.side,fg:segs.fg}))}})}
+async function newTpl(a,b){const t={id:uid(),type:'halb',a,b,L:dist(a,b),w:P.q.br||3,d:50,sd:2.5,fb:P.q.fb||6.5,side:'r',fg:'none'};
  const res=await tplForm(t,true);if(!res)return;snap();(P.tpls=P.tpls||[]).push(t);buildTpl(t);render();save();toast('Halbseitige Sperre eingefügt')}
 async function editTpl(id){const t=(P.tpls||[]).find(x=>x.id===id);if(!t)return;const c=JSON.parse(JSON.stringify(t));const res=await tplForm(c,false);if(!res)return;snap();
  if(res==='del'){P.tpls=P.tpls.filter(x=>x.id!==id);P.lines=P.lines.filter(e=>e.g!==id);P.signs=P.signs.filter(e=>e.g!==id);unsel();save();return}
