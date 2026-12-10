@@ -120,12 +120,14 @@ textarea{height:80px;padding:8px 10px}
 .pill.pending{background:#fff1c7}.pill.approved{background:#dcefe2}.pill.rejected{background:#fdecee}
 .sheet .x{position:sticky;top:-6px;float:right;width:44px;height:44px;border-radius:22px;border:0;background:#eef0f3;color:var(--ink);font-size:20px;line-height:44px;margin:-6px -4px 4px 10px;z-index:2;box-shadow:0 1px 4px #0002}
 .alogo{display:block;width:100%;height:auto;margin:0 0 16px}.slogo{display:block;width:min(260px,70%);height:auto;margin:0 0 12px}
+#out{display:flex;align-items:center;gap:6px}#who{font-size:13px;font-weight:600;max-width:70px;overflow:hidden;text-overflow:ellipsis}@media(max-width:400px){#who{display:none}}
 </style>
 </head>
 <body>
 <header id="top">
  <div class="brand"><i></i>VRAO-Planer</div>
  <input id="q" type="search" placeholder="Adresse suchen" autocomplete="off" enterkeyhint="search">
+ <button class="ib" id="out" style="display:none" title="Abmelden" aria-label="Abmelden"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span id="who"></span></button>
  <button class="ib" id="gps" title="Mein Standort" aria-label="Mein Standort"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
 </header>
 <div id="res"></div>
@@ -283,7 +285,8 @@ const blank=()=>({id:uid(),name:'Neue Baustelle',created:Date.now(),ort:'',beh:'
  q:{lage:'fb',seite:'r',gwL:2,fb:6.5,gwR:2,len:10,br:3,abs:0.3,minFb:3,minGw:1.3},
  view:{c:[48.3705,10.8978],z:18,base:'karte',flur:false},areas:[],lines:[],signs:[],texts:[],photos:[]});
 let projects=[],P=null,S={firma:'',vs:'',tel:'',gl:2,fps:3,fuss:'geteilt'},hist=[];
-const save=()=>{clearTimeout(save.h);save.h=setTimeout(()=>{DB.set('projects',projects);DB.set('settings',S);DB.set('current',P&&P.id)},300)};
+let USER=null;const UK=k=>USER?k+':'+USER:k;
+const save=()=>{if(!started)return;clearTimeout(save.h);save.h=setTimeout(()=>{DB.set(UK('projects'),projects);DB.set(UK('settings'),S);DB.set(UK('current'),P&&P.id)},300)};
 
 /* ---------- Verkehrszeichen (amtliche Grafiken, gemeinfrei, Wikimedia Commons) ---------- */
 const R='#cc0a1e',B='#0b4ea2',WM='https://upload.wikimedia.org/wikipedia/commons/';
@@ -634,21 +637,27 @@ $('#mkpdf').onclick=async()=>{const st=$('#pdfst');st.textContent='Karte wird ge
    Hinweis: reine Sperre in der App (kein Server). Passwörter liegen nur als PBKDF2-Hash vor. */
 const KONTEN=(window.KONTEN||[]).filter(k=>k&&k.u&&k.s&&k.h),LK='bp.login';
 let started=false;
-function startApp(){if(started)return;started=true;$('#auth').style.display='none';
- (async()=>{await DB.open();projects=(await DB.get('projects'))||[];S=Object.assign(S,(await DB.get('settings'))||{});
-  if(!projects.length)projects.push(blank());const cur=await DB.get('current');load(projects.find(p=>p.id===cur)||projects[0])})()}
+/* Jeder Nutzer hat seinen eigenen Speicher (Schlüssel mit Nutzername). Alte Daten ohne Nutzer gehören zu ALT_BESITZER. */
+const ALT_BESITZER='mludl';
+function startApp(u){if(started)return;started=true;USER=u||null;$('#auth').style.display='none';
+ if(USER){$('#who').textContent=USER;$('#out').style.display=''}
+ (async()=>{await DB.open();
+  if(USER===ALT_BESITZER&&!(await DB.get(UK('projects')))){/* einmalige Übernahme */const old=await DB.get('projects');if(old&&old.length){DB.set(UK('projects'),old);DB.set(UK('settings'),await DB.get('settings'));DB.set(UK('current'),await DB.get('current'))}}
+  if(USER===ALT_BESITZER){for(const k of ['projects','settings','current'])try{DB.db&&DB.db.transaction('kv','readwrite').objectStore('kv').delete(k)}catch(x){}}
+  projects=(await DB.get(UK('projects')))||[];S=Object.assign(S,(await DB.get(UK('settings')))||{});
+  if(!projects.length)projects.push(blank());const cur=await DB.get(UK('current'));load(projects.find(p=>p.id===cur)||projects[0])})()}
 const amsg=(t,err)=>{const e=$('#a_msg');e.textContent=t||'';e.classList.toggle('err',!!err)};
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function pbk(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:150000},k,256))}
 $('#a_f').onsubmit=async e=>{e.preventDefault();amsg('Bitte warten …');$('#a_go').disabled=true;
  try{const u=$('#a_mail').value.trim().toLowerCase(),k=KONTEN.find(x=>x.u.toLowerCase()===u);const h=await pbk($('#a_pw').value,k?k.s:'x');
-  if(!k||h!==k.h){amsg('Nutzername oder Passwort falsch.',true)}else{try{localStorage.setItem(LK,JSON.stringify({u:k.u,h:k.h.slice(0,16)}))}catch(x){}amsg('');startApp()}}
+  if(!k||h!==k.h){amsg('Nutzername oder Passwort falsch.',true)}else{try{localStorage.setItem(LK,JSON.stringify({u:k.u,h:k.h.slice(0,16)}))}catch(x){}amsg('');startApp(k.u)}}
  catch(x){amsg('Anmeldung nicht möglich: '+x.message,true)}$('#a_go').disabled=false};
-function logout(){try{localStorage.removeItem(LK)}catch(x){}location.reload()}
-$('#logout').onclick=logout;
-let ok=false;try{const l=JSON.parse(localStorage.getItem(LK)||'null');ok=!!(l&&KONTEN.some(k=>k.u===l.u&&k.h.slice(0,16)===l.h))}catch(x){}
-if(!KONTEN.length){$('#logout').style.display='none';startApp()}else if(ok)startApp();else $('#auth').style.display='flex';
+async function logout(){if(!(await confirmD('Abmelden'+(USER?' ('+USER+')':'')+'?')))return;clearTimeout(save.h);if(started&&P){await DB.set(UK('projects'),projects);DB.set(UK('settings'),S)}try{localStorage.removeItem(LK)}catch(x){}setTimeout(()=>location.reload(),300)}
+$('#logout').onclick=logout;$('#out').onclick=logout;
+let okU=null;try{const l=JSON.parse(localStorage.getItem(LK)||'null');if(l&&KONTEN.some(k=>k.u===l.u&&k.h.slice(0,16)===l.h))okU=l.u}catch(x){}
+if(!KONTEN.length){$('#logout').style.display='none';startApp()}else if(okU)startApp(okU);else $('#auth').style.display='flex';
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
