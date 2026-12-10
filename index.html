@@ -256,7 +256,7 @@ textarea{height:80px;padding:8px 10px}
  <h3 style="margin-top:0">Halbseitige Sperre</h3>
  <div class="row"><div><label for="t_L">Länge (m)</label><input id="t_L" inputmode="decimal"></div><div><label for="t_w">Breite (m)</label><input id="t_w" inputmode="decimal"></div></div>
  <label>Sperrfläche liegt, in Tipprichtung gesehen,</label><div class="seg" data-k="side"><button data-v="l" type="button">links</button><button data-v="r" type="button">rechts</button></div>
- <label>Fußgänger überleiten (Richtung vorne, hinten gegengleich)</label><div class="seg" data-k="fg"><button data-v="none" type="button">nicht nötig</button><button data-v="l" type="button">nach links</button><button data-v="r" type="button">nach rechts</button></div>
+ <label>Fußgänger überleiten (Richtung vorne, hinten gegengleich)</label><div class="seg" data-k="fg"><button data-v="l" type="button">nach links</button><button data-v="r" type="button">nach rechts</button><button data-v="none" type="button">keine</button></div>
  <div class="row"><div><label for="t_sd">Abstand Absperrschranke (m)</label><input id="t_sd" inputmode="decimal"></div></div>
  <div class="row"><div><label for="t_d">Abstand VZ 123 (m)</label><input id="t_d" inputmode="decimal"></div><div><label for="t_fb">Fahrbahnbreite (m)</label><input id="t_fb" inputmode="decimal"></div></div>
  <div class="b"><button class="btn lt" id="t_no" type="button">Abbrechen</button><button class="btn" id="t_ok" type="button">Übernehmen</button></div>
@@ -496,7 +496,7 @@ function tplForm(t,isNew){return new Promise(r=>{const f=$('#tdlg');f.style.disp
  $('#t_no').onclick=()=>done(null);$('#t_del').onclick=()=>done('del');
  $('#t_ok').onclick=()=>{const L_=num($('#t_L').value),w=num($('#t_w').value);if(L_<1||w<.5)return toast('Bitte Länge und Breite prüfen');
   done(Object.assign(t,{L:L_,w,d:num($('#t_d').value)||50,sd:Math.max(.5,num($('#t_sd').value)||2.5),fb:num($('#t_fb').value)||6,side:segs.side,fg:segs.fg}))}})}
-async function newTpl(a,b){const t={id:uid(),type:'halb',a,b,L:dist(a,b),w:P.q.br||3,d:50,sd:2.5,fb:P.q.fb||6.5,side:'r',fg:'none'};
+async function newTpl(a,b){const t={id:uid(),type:'halb',a,b,L:dist(a,b),w:P.q.br||3,d:50,sd:2.5,fb:P.q.fb||6.5,side:'r',fg:'l'};
  const res=await tplForm(t,true);if(!res)return;snap();(P.tpls=P.tpls||[]).push(t);buildTpl(t);render();save();toast('Halbseitige Sperre eingefügt')}
 async function editTpl(id){const t=(P.tpls||[]).find(x=>x.id===id);if(!t)return;const c=JSON.parse(JSON.stringify(t));const res=await tplForm(c,false);if(!res)return;snap();
  if(res==='del'){P.tpls=P.tpls.filter(x=>x.id!==id);P.lines=P.lines.filter(e=>e.g!==id);P.signs=P.signs.filter(e=>e.g!==id);unsel();save();return}
