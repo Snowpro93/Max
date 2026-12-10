@@ -97,6 +97,7 @@ textarea{height:80px;padding:8px 10px}
 .ph img{width:96px;height:96px;object-fit:cover;border-radius:10px}
 .ph .act{display:flex;gap:6px;margin-top:6px}
 .ph .act button{height:36px;border-radius:8px;border:0;background:#eef0f3;padding:0 10px}
+.mdl{position:fixed;inset:0;z-index:2000;background:#0007;display:none;align-items:center;justify-content:center;padding:20px;overflow:auto}.mdl>div{background:#fff;border-radius:16px;padding:18px;width:min(460px,100%);max-height:100%;overflow:auto}.mdl .b{display:flex;gap:8px;margin-top:14px}.mdl .b button{flex:1;margin:0}
 #dlg{position:fixed;inset:0;z-index:2000;background:#0007;display:none;align-items:center;justify-content:center;padding:20px}
 #dlg>div{background:#fff;border-radius:16px;padding:18px;width:min(420px,100%)}
 #dlg .b{display:flex;gap:8px;margin-top:14px}#dlg .b button{flex:1;margin:0}
@@ -142,11 +143,12 @@ textarea{height:80px;padding:8px 10px}
  <button class="tb" data-mode="abs"><svg viewBox="0 0 24 24"><rect x="2" y="9" width="20" height="6" fill="#fff" stroke="currentColor" stroke-width="1.5"/><path d="M6 9h4v6H6zM14 9h4v6h-4z" fill="#cc0a1e"/></svg>Absperr.</button>
  <button class="tb" data-mode="mass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 8v8M21 8v8"/></svg>Maß</button>
  <button class="tb" data-mode="sign"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z" fill="#fff" stroke="#cc0a1e" stroke-width="2.4" stroke-linejoin="round"/></svg>Zeichen</button>
+ <button class="tb" id="tplBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>Vorlage</button>
  <button class="tb" data-mode="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 6h14M12 6v13"/></svg>Text</button>
  <button class="tb" id="undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg>Zurück</button>
 </div>
 <div id="hint"><span id="hintT"></span><button class="go" id="hintClose">Schließen</button><button class="go" id="hintOk">Fertig</button><button class="no" id="hintNo">Abbrechen</button></div>
-<div id="sel"><b id="selT"></b><button id="selTxt">Text</button><button id="selRot">Drehen</button><button id="selTog">Schließen</button><button id="selGit">Abschluss mit Gitter</button><button class="d" id="selDel">Löschen</button><button id="selX" aria-label="Schließen">✕</button></div>
+<div id="sel"><b id="selT"></b><button id="selTxt">Text</button><button id="selTpl">Vorlage ändern</button><button id="selRot">Drehen</button><button id="selTog">Schließen</button><button id="selGit">Abschluss mit Gitter</button><button class="d" id="selDel">Löschen</button><button id="selX" aria-label="Schließen">✕</button></div>
 
 <section class="sheet" id="sh-mass">
  <h2>Maße vor Ort</h2>
@@ -231,6 +233,12 @@ textarea{height:80px;padding:8px 10px}
  <div id="slist"></div>
 </section>
 
+<section class="sheet" id="sh-tpl">
+ <h2>Vorlage einfügen</h2>
+ <button class="btn red" id="tplHalb" type="button">Halbseitige Sperre</button>
+ <p class="note">Enthält: Absperrschrankengitter (3 Seiten, zur Bordsteinkante offen und schraffiert), Absperrschranke vorne und hinten, 4 Warnleuchten, VZ 123 für beide Fahrtrichtungen, auf Wunsch Fußgängerführung. Danach ist alles einzeln verschiebbar, Maße über „Vorlage ändern“.</p>
+</section>
+
 <section class="sheet" id="sh-pick">
  <h2>Verkehrszeichen wählen</h2>
  <div id="pick"></div>
@@ -244,6 +252,15 @@ textarea{height:80px;padding:8px 10px}
  <button data-tab="fotos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>Fotos</button>
  <button data-tab="pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>PDF</button>
 </nav>
+<div id="tdlg" class="mdl"><div>
+ <h3 style="margin-top:0">Halbseitige Sperre</h3>
+ <div class="row"><div><label for="t_L">Länge (m)</label><input id="t_L" inputmode="decimal"></div><div><label for="t_w">Breite (m)</label><input id="t_w" inputmode="decimal"></div></div>
+ <label>Sperrfläche liegt, in Tipprichtung gesehen,</label><div class="seg" data-k="side"><button data-v="l" type="button">links</button><button data-v="r" type="button">rechts</button></div>
+ <label>Fußgänger überleiten</label><div class="seg" data-k="fg"><button data-v="none" type="button">nicht nötig</button><button data-v="l" type="button">nach links</button><button data-v="r" type="button">nach rechts</button></div>
+ <div class="row"><div><label for="t_d">Abstand VZ 123 (m)</label><input id="t_d" inputmode="decimal"></div><div><label for="t_fb">Fahrbahnbreite (m)</label><input id="t_fb" inputmode="decimal"></div></div>
+ <div class="b"><button class="btn lt" id="t_no" type="button">Abbrechen</button><button class="btn" id="t_ok" type="button">Übernehmen</button></div>
+ <button class="btn lt" id="t_del" type="button" style="color:#cc0a1e">Ganze Vorlage löschen</button>
+</div></div>
 <div id="dlg"><div><h3 id="dlgT" style="margin-top:0"></h3><input id="dlgI"><div class="b"><button class="btn lt" id="dlgNo">Abbrechen</button><button class="btn" id="dlgOk">OK</button></div></div></div>
 <div id="auth">
  <div class="ac">
@@ -283,7 +300,7 @@ const DB={db:null,mem:{},
 
 const blank=()=>({id:uid(),name:'Neue Baustelle',created:Date.now(),ort:'',beh:'Stadt Augsburg',von:today(),bis:'',zeit:'',mass:'',art:'Halbseitige Sperrung',rp:'B I/2',az:'',
  q:{lage:'fb',seite:'r',gwL:2,fb:6.5,gwR:2,len:10,br:3,abs:0.3,minFb:3,minGw:1.3},
- view:{c:[48.3705,10.8978],z:18,base:'karte',flur:false},areas:[],lines:[],signs:[],texts:[],photos:[]});
+ view:{c:[48.3705,10.8978],z:18,base:'karte',flur:false},tpls:[],areas:[],lines:[],signs:[],texts:[],photos:[]});
 let projects=[],P=null,S={firma:'',vs:'',tel:'',gl:2,fps:3,fuss:'geteilt'},hist=[];
 let USER=null;const UK=k=>USER?k+':'+USER:k;
 const save=()=>{if(!started)return;clearTimeout(save.h);save.h=setTimeout(()=>{DB.set(UK('projects'),projects);DB.set(UK('settings'),S);DB.set(UK('current'),P&&P.id)},300)};
@@ -331,7 +348,7 @@ function drawnSVG(t,txt){const d=SIG[t]||{nr:'?'};let i;
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${i}</svg>`}
 const dataURI=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
 function srcOf(t,txt){if(t==='z274'&&F['z274-'+txt])return WM+F['z274-'+txt];return F[t]?WM+F[t]:dataURI(drawnSVG(t,txt))}
-function boxOf(t,max=36){const a=(SIG[t]||{a:1}).a;if(t==='z600')return[54,7];return a>=1?[max,Math.round(max/a)]:[Math.round(max*a*1.6),max*1.1|0]}
+function boxOf(t,max=36){const a=(SIG[t]||{a:1}).a;if(t==='z600')return[54,7];if(t==='wl')return[Math.round(max*.45),Math.round(max*.45)];return a>=1?[max,Math.round(max/a)]:[Math.round(max*a*1.6),max*1.1|0]}
 function imgTag(t,txt,max){const[w,h]=boxOf(t,max);return `<img src="${srcOf(t,txt)}" width="${w}" height="${h}" alt="${esc((SIG[t]||{}).nr||'')}" crossorigin="anonymous" onerror="this.onerror=null;this.src='${dataURI(drawnSVG(t,txt))}'">`}
 $('#pick').innerHTML=Object.entries(SIG).map(([k,d])=>`<button data-sig="${k}">${imgTag(k,d.t,44)}<span><b>${d.nr}</b><br>${d.n}</span></button>`).join('');
 
@@ -391,22 +408,25 @@ function render(){G.clearLayers();
    absSegs(l).forEach(s=>{if(s.g){drawGitter(s.a,s.b,on);lbl(mid(s.a,s.b),fm(dist(s.a,s.b))).addTo(G)}else L.polyline([s.a,s.b],{color:R,weight:1.5,dashArray:'4 4',interactive:false}).addTo(G)});
    L.polyline(l.closed?[...l.pts,l.pts[0]]:l.pts,{color:'transparent',weight:24,bubblingMouseEvents:false}).on('click',()=>select('line',l)).addTo(G);
    const inf=absInfo(l);lbl(l.closed?cent(l.pts):l.pts[l.pts.length-1],(l.label||'Absperrung')+' '+fm(inf.len)+', '+inf.pan+' Gitter','lbl big').addTo(G)}
+  else if(l.kind==='sch'){const[a,b]=l.pts,n=Math.max(2,Math.round(dist(a,b)*4));L.polyline(l.pts,{color:on?'#f7b500':'#000',weight:12,interactive:false,lineCap:'butt'}).addTo(G);
+   for(let i=0;i<n;i++)L.polyline([lerp(a,b,i/n),lerp(a,b,(i+1)/n)],{color:i%2?'#fff':R,weight:9,interactive:false,lineCap:'butt'}).addTo(G);
+   L.polyline(l.pts,{color:'transparent',weight:24,bubblingMouseEvents:false}).on('click',()=>select('line',l)).addTo(G)}
   else{const[a,b]=l.pts,an=ang(a,b),col=on?'#f7b500':'#000';L.polyline(l.pts,{color:col,weight:1.6,interactive:false}).addTo(G);
    L.polyline(l.pts,{color:'transparent',weight:24,bubblingMouseEvents:false}).on('click',()=>select('line',l)).addTo(G);
    tick(a,an-45,col).addTo(G);tick(b,an-45,col).addTo(G);
    const rot=an>90||an<-90?an+180:an,t=l.label||fm(dist(a,b));
    L.marker(mid(a,b),{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[0,0],html:`<span class="lbl" style="transform:translate(-50%,-50%) rotate(${rot}deg) translateY(-9px)">${esc(t)}</span>`})}).addTo(G)}}
  for(const s of P.signs){const d=SIG[s.t]||{nr:'?'};const[w,h]=boxOf(s.t);const m=L.marker([s.lat,s.lng],{draggable:true,icon:L.divIcon({className:'',iconSize:[w,h],iconAnchor:[w/2,h/2],
-   html:`<div class="sgn${sel&&sel.o===s?' sel':''}"><div class="ic" style="width:${w}px;height:${h}px;transform:rotate(${s.rot||0}deg)">${imgTag(s.t,s.txt)}</div><span class="nr" style="top:${h+2}px">${esc(d.nr)}</span></div>`})}).addTo(G);
+   html:`<div class="sgn${sel&&sel.o===s?' sel':''}"><div class="ic" style="width:${w}px;height:${h}px;transform:rotate(${s.rot||0}deg)">${imgTag(s.t,s.txt)}</div>${s.t==='wl'?'':`<span class="nr" style="top:${h+2}px">${esc(d.nr)}</span>`}</div>`})}).addTo(G);
   m.on('click',()=>select('sign',s));m.on('dragstart',snap);m.on('dragend',()=>{const p=m.getLatLng();s.lat=p.lat;s.lng=p.lng;save();renderList()})}
  for(const t of P.texts){const m=L.marker([t.lat,t.lng],{draggable:true,icon:L.divIcon({className:'',iconSize:[0,0],html:`<span class="txt${sel&&sel.o===t?' sel':''}">${esc(t.txt)}</span>`})}).addTo(G);
   m.on('click',()=>select('text',t));m.on('dragstart',snap);m.on('dragend',()=>{const p=m.getLatLng();t.lat=p.lat;t.lng=p.lng;save()})}
  renderList()}
-function snap(){hist.push(JSON.stringify({areas:P.areas,lines:P.lines,signs:P.signs,texts:P.texts}));if(hist.length>60)hist.shift()}
+function snap(){hist.push(JSON.stringify({areas:P.areas,lines:P.lines,signs:P.signs,texts:P.texts,tpls:P.tpls||[]}));if(hist.length>60)hist.shift()}
 $('#undo').onclick=()=>{const h=hist.pop();if(!h)return toast('Nichts zum Rückgängigmachen');Object.assign(P,JSON.parse(h));sel=null;$('#sel').style.display='none';render();save()};
 
 /* Auswahl */
-function select(k,o){if(mode)return;sel={k,o};const n={area:'Fläche',line:o.kind==='abs'?'Absperrung':'Maßlinie',sign:'VZ '+(SIG[o.t]?.nr||''),text:'Text'}[k];
+function select(k,o){if(mode)return;sel={k,o};$('#selTpl').style.display=o.g&&(P.tpls||[]).some(t=>t.id===o.g)?'':'none';const n={area:'Fläche',line:o.kind==='abs'?'Absperrung':o.kind==='sch'?'Absperrschranke':'Maßlinie',sign:'VZ '+(SIG[o.t]?.nr||''),text:'Text'}[k];
  $('#selT').textContent=n;$('#selRot').style.display=k==='sign'?'':'none';
  $('#selTog').style.display=k==='line'&&o.kind==='abs'?'':'none';$('#selTog').textContent=o.closed?'Öffnen':'Schließen';
  $('#selGit').style.display=k==='line'&&o.kind==='abs'&&o.closed?'':'none';$('#selGit').textContent=o.closeG?'Abschluss ohne Gitter':'Abschluss mit Gitter';
@@ -423,7 +443,7 @@ $('#selTxt').onclick=async()=>{if(!sel)return;const o=sel.o;const cur=sel.k==='s
 
 /* Zeichenmodi */
 let mode=null,tmp=[],tmpL=L.layerGroup().addTo(map),pendSig=null;
-const HINT={area:'Ecken der Fläche antippen.',abs:'Eckpunkte der Absperrung antippen. Die offene Seite (z. B. Bordstein) mit „Schließen“ ohne Gitter abschließen.',mass:'Anfang und Ende der Maßlinie antippen.',sign:'Stelle für das Zeichen antippen.',text:'Stelle für den Text antippen.'};
+const HINT={tpl:'Anfang und Ende der Sperre entlang der Kante antippen, an der sie anliegt (Bordstein oder Hauswand).',area:'Ecken der Fläche antippen.',abs:'Eckpunkte der Absperrung antippen. Die offene Seite (z. B. Bordstein) mit „Schließen“ ohne Gitter abschließen.',mass:'Anfang und Ende der Maßlinie antippen.',sign:'Stelle für das Zeichen antippen.',text:'Stelle für den Text antippen.'};
 function setMode(m){mode=m;tmp=[];tmpL.clearLayers();if(sel)unsel();
  $$('.tb[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
  if(!m){$('#hint').style.display='none';return}
@@ -435,6 +455,7 @@ function drawTmp(){tmpL.clearLayers();if(!tmp.length)return;
  else tmp.forEach(p=>L.marker(p,{icon:L.divIcon({className:'',html:'<div class="vtx"></div>',iconSize:[0,0]}),interactive:false}).addTo(tmpL));
  if(tmp.length>1){L.polyline(mode==='area'?[...tmp,tmp[0]]:tmp,{color:R,weight:3,dashArray:'6 6',interactive:false}).addTo(tmpL);
   for(let i=1;i<tmp.length;i++)lbl(mid(tmp[i-1],tmp[i]),fm(dist(tmp[i-1],tmp[i]))).addTo(tmpL)}}
+$('#tplBtn').onclick=()=>{setMode(null);tab('tpl')};
 $$('.tb[data-mode]').forEach(b=>b.onclick=()=>{if(mode===b.dataset.mode)return setMode(null);if(b.dataset.mode==='sign'){tab('pick');return}setMode(b.dataset.mode)});
 $('#pick').onclick=e=>{const b=e.target.closest('[data-sig]');if(!b)return;pendSig=b.dataset.sig;setMode('sign')};
 $('#hintNo').onclick=()=>setMode(null);
@@ -447,10 +468,40 @@ $('#hintOk').onclick=()=>{if(mode==='abs')return finishAbs(false);
 map.on('click',async e=>{const p=[e.latlng.lat,e.latlng.lng];
  if(!mode){if(sel)unsel();return}
  if(mode==='area'||mode==='abs'){tmp.push(p);drawTmp();return}
+ if(mode==='tpl'){tmp.push(p);drawTmp();if(tmp.length===2){const[a,b]=tmp;setMode(null);if(dist(a,b)<1)return toast('Strecke zu kurz');newTpl(a,b)}return}
  if(mode==='mass'){tmp.push(p);drawTmp();if(tmp.length===2){snap();P.lines.push({id:uid(),kind:'mass',pts:tmp,label:''});setMode(null);render();save()}return}
  if(mode==='sign'){const d=SIG[pendSig];let txt=d.t||'';if(d.t){const v=await ask(pendSig==='zz'?'Text des Zusatzzeichens':'Geschwindigkeit (10, 20, 30, 40, 50)',d.t);if(v===null){setMode(null);return}txt=v}
   snap();P.signs.push({id:uid(),t:pendSig,lat:p[0],lng:p[1],txt,rot:0});setMode(null);render();save();return}
  if(mode==='text'){const v=await ask('Text auf dem Plan','');setMode(null);if(!v)return;snap();P.texts.push({id:uid(),lat:p[0],lng:p[1],txt:v});render();save()}});
+
+/* ---------- Vorlagen (z. B. halbseitige Sperre) ---------- */
+const ENU={to(o,p){const k=Math.PI/180,R0=6378137;return[(p[1]-o[1])*k*R0*Math.cos(o[0]*k),(p[0]-o[0])*k*R0]},
+ from(o,x){const k=Math.PI/180,R0=6378137;return[o[0]+x[1]/(k*R0),o[1]+x[0]/(k*R0*Math.cos(o[0]*k))]}};
+function buildTpl(t){P.lines=P.lines.filter(e=>e.g!==t.id);P.signs=P.signs.filter(e=>e.g!==t.id);
+ const o=t.a,v=ENU.to(o,t.b),l0=Math.hypot(v[0],v[1])||1,u=[v[0]/l0,v[1]/l0],n=t.side==='r'?[u[1],-u[0]]:[-u[1],u[0]];
+ const Q=(s,q)=>ENU.from(o,[u[0]*s+n[0]*q,u[1]*s+n[1]*q]),L_=t.L,w=t.w,g=t.id,sg=(tt,p,txt='')=>P.signs.push({id:uid(),g,t:tt,lat:p[0],lng:p[1],txt,rot:0});
+ P.lines.push({id:uid(),g,kind:'abs',pts:[Q(0,0),Q(0,w),Q(L_,w),Q(L_,0)],closed:true,closeG:false,label:''});
+ P.lines.push({id:uid(),g,kind:'sch',pts:[Q(-.6,0),Q(-.6,w)],label:''});
+ P.lines.push({id:uid(),g,kind:'sch',pts:[Q(L_+.6,0),Q(L_+.6,w)],label:''});
+ [[-.6,.2],[-.6,w-.2],[L_+.6,.2],[L_+.6,w-.2]].forEach(([s,q])=>sg('wl',Q(s,q)));
+ sg('z123',Q(-t.d,-1.2));sg('z123',Q(L_+t.d,t.fb+1.2));
+ if(t.fg!=='none'){const txt='Fußgänger '+(t.fg==='l'?'←':'→')+' Gehweg gegenüber';
+  sg('z259',Q(-6,-1.5));sg('zz',Q(-6,-3.6),txt);sg('z259',Q(L_+6,-1.5));sg('zz',Q(L_+6,-3.6),txt)}}
+function tplForm(t,isNew){return new Promise(r=>{const f=$('#tdlg');f.style.display='flex';
+ $('#t_L').value=String(t.L.toFixed(2)).replace('.',',');$('#t_w').value=String(t.w).replace('.',',');$('#t_d').value=t.d;$('#t_fb').value=String(t.fb).replace('.',',');
+ const segs={side:t.side,fg:t.fg};$$('#tdlg .seg').forEach(sg=>{const k=sg.dataset.k;sg.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.v===segs[k]);b.onclick=()=>{segs[k]=b.dataset.v;sg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}})});
+ $('#t_del').style.display=isNew?'none':'';
+ const done=x=>{f.style.display='none';r(x)};
+ $('#t_no').onclick=()=>done(null);$('#t_del').onclick=()=>done('del');
+ $('#t_ok').onclick=()=>{const L_=num($('#t_L').value),w=num($('#t_w').value);if(L_<1||w<.5)return toast('Bitte Länge und Breite prüfen');
+  done(Object.assign(t,{L:L_,w,d:num($('#t_d').value)||50,fb:num($('#t_fb').value)||6,side:segs.side,fg:segs.fg}))}})}
+async function newTpl(a,b){const t={id:uid(),type:'halb',a,b,L:dist(a,b),w:P.q.br||3,d:50,fb:P.q.fb||6.5,side:'r',fg:'none'};
+ const res=await tplForm(t,true);if(!res)return;snap();(P.tpls=P.tpls||[]).push(t);buildTpl(t);render();save();toast('Halbseitige Sperre eingefügt')}
+async function editTpl(id){const t=(P.tpls||[]).find(x=>x.id===id);if(!t)return;const c=JSON.parse(JSON.stringify(t));const res=await tplForm(c,false);if(!res)return;snap();
+ if(res==='del'){P.tpls=P.tpls.filter(x=>x.id!==id);P.lines=P.lines.filter(e=>e.g!==id);P.signs=P.signs.filter(e=>e.g!==id);unsel();save();return}
+ Object.assign(t,c);buildTpl(t);unsel();save()}
+$('#tplHalb').onclick=()=>setMode('tpl');
+$('#selTpl').onclick=()=>{if(sel&&sel.o.g)editTpl(sel.o.g)};
 
 /* Dialog */
 function ask(t,v){return new Promise(r=>{$('#dlgT').textContent=t;const i=$('#dlgI');i.value=v||'';$('#dlg').style.display='flex';setTimeout(()=>i.focus(),50);
@@ -528,7 +579,7 @@ function renderPlist(){$('#plist').innerHTML=projects.slice().sort((a,b)=>b.crea
 $('#plist').onclick=e=>{const b=e.target.closest('[data-p]');if(b)load(projects.find(p=>p.id===b.dataset.p))};
 $('#pNew').onclick=()=>{const n=blank();const c=map.getCenter();n.view.c=[c.lat,c.lng];n.view.z=map.getZoom();n.view.base=P.view.base;projects.push(n);load(n);save();toast('Neue Baustelle angelegt')};
 $('#pDel').onclick=async()=>{if(!(await confirmD('„'+(P.name||'Baustelle')+'“ mit allen Zeichnungen und Fotos löschen?')))return;projects.splice(projects.indexOf(P),1);if(!projects.length)projects.push(blank());load(projects[0]);save()};
-function load(p){P=p;(P.signs||[]).forEach(s=>{if(OLD[s.t])s.t=OLD[s.t]});hist=[];sel=null;$('#sel').style.display='none';setMode(null);map.setView(P.view.c,P.view.z);setBase(P.view.base);setFlur(!!P.view.flur);fill();calc();render();renderPlist();save()}
+function load(p){P=p;P.tpls=P.tpls||[];(P.signs||[]).forEach(s=>{if(OLD[s.t])s.t=OLD[s.t]});hist=[];sel=null;$('#sel').style.display='none';setMode(null);map.setView(P.view.c,P.view.z);setBase(P.view.base);setFlur(!!P.view.flur);fill();calc();render();renderPlist();save()}
 
 /* ---------- Fotos ---------- */
 $('#f_in').onchange=async e=>{for(const f of e.target.files){try{P.photos.push({id:uid(),t:Date.now(),cat:$('#f_cat').value,cap:'',src:await shrink(f)})}catch(x){toast('Foto konnte nicht gelesen werden')}}e.target.value='';renderPhotos();save()};
@@ -550,6 +601,7 @@ function material(){const rows=[];let pan=0,gf=0,glen=0;
   else if(d.k==='zz'){const k='Zusatzzeichen „'+s.txt+'“ (am Ständer des Hauptzeichens)';sc[k]=(sc[k]||0)+1}
   else if(d.k==='bake'){const k='Leitbake '+d.nr+' '+d.n.replace('Leitbake ','');bk[k]=(bk[k]||0)+1}
   else if(d.k==='schranke')sch++;else if(d.k==='wl')wl++});
+ sch+=P.lines.filter(l=>l.kind==='sch').length;
  Object.entries(sc).sort().forEach(([k,n])=>rows.push([n,k]));
  const fps=Math.max(0,Math.round(num(S.fps)||3));
  if(st){rows.push([st,'Ständer / Standrohre für Verkehrszeichen']);rows.push([st*fps,'Fußplatten für Verkehrszeichen ('+fps+' je Schild)'])}
@@ -589,12 +641,14 @@ async function mapCanvas(){const z=map.getZoom(),size=map.getSize(),K=2,cv=docum
     for(let i=0;i<=n;i++){const p=P2(i/n);g.beginPath();g.arc(p[0],p[1],3.2*K,0,7);g.fillStyle='#000';g.fill()}
     text(fm(dist(s.a,s.b)),...px(mid(s.a,s.b)))}
    const inf=absInfo(l),c=px(l.closed?cent(l.pts):l.pts[l.pts.length-1]);text((l.label||'Absperrung')+' '+fm(inf.len)+', '+inf.pan+' Gitter',c[0],c[1]-(l.closed?0:16*K),R,13)}
+  else if(l.kind==='sch'){const[a,b]=l.pts.map(px),n=Math.max(2,Math.round(dist(l.pts[0],l.pts[1])*4)),P2=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];seg(a,b,'#000',12*K);
+   for(let i=0;i<n;i++)seg(P2(i/n),P2((i+1)/n),i%2?'#fff':R,9*K)}
   else{const[a,b]=l.pts.map(px),an=Math.atan2(b[1]-a[1],b[0]-a[0]),t=8*K;seg(a,b,'#000',1.6*K);
    [a,b].forEach(p=>{const d=an-Math.PI/4;seg([p[0]-Math.cos(d)*t,p[1]-Math.sin(d)*t],[p[0]+Math.cos(d)*t,p[1]+Math.sin(d)*t],'#000',2*K)});
    let r=an;if(r>Math.PI/2||r<-Math.PI/2)r+=Math.PI;g.save();g.translate((a[0]+b[0])/2,(a[1]+b[1])/2);g.rotate(r);text(l.label||fm(dist(l.pts[0],l.pts[1])),0,-10*K);g.restore()}}
  for(const t of P.texts){const[x,y]=px([t.lat,t.lng]);g.font=`600 ${13*K}px Arial,sans-serif`;const w=g.measureText(t.txt).width+12*K;g.fillStyle='#fff';g.fillRect(x-w/2,y-11*K,w,22*K);g.strokeStyle='#000';g.lineWidth=1.5*K;g.strokeRect(x-w/2,y-11*K,w,22*K);g.fillStyle='#000';g.textAlign='center';g.textBaseline='middle';g.fillText(t.txt,x,y)}
  for(const s of P.signs){const i=(await loadImg(srcOf(s.t,s.txt)))||(await loadImg(dataURI(drawnSVG(s.t,s.txt))));const[x,y]=px([s.lat,s.lng]),[bw,bh]=boxOf(s.t,34).map(v=>v*K);
-  if(i){g.save();g.translate(x,y);g.rotate((s.rot||0)*Math.PI/180);g.drawImage(i,-bw/2,-bh/2,bw,bh);g.restore()}text((SIG[s.t]||{nr:'?'}).nr,x,y+bh/2+7*K,'#000',10)}
+  if(i){g.save();g.translate(x,y);g.rotate((s.rot||0)*Math.PI/180);g.drawImage(i,-bw/2,-bh/2,bw,bh);g.restore()}if(s.t!=='wl')text((SIG[s.t]||{nr:'?'}).nr,x,y+bh/2+7*K,'#000',10)}
  return{cv,fails}}
 function svgPng(svg,w,h){return new Promise(r=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(i,0,0,w,h);r(c.toDataURL('image/png'))};i.onerror=()=>r(null);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
 $('#mkpdf').onclick=async()=>{const st=$('#pdfst');st.textContent='Karte wird geladen …';$('#mkpdf').disabled=true;
